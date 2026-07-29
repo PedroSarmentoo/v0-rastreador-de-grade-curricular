@@ -98,10 +98,10 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
 
         let novoStatus = disciplina.status;
 
-        if (!preReqAtendidos) {
+        if (!preReqAtendidos && novoStatus !== 'concluida' && novoStatus !== 'cursando') {
           novoStatus = 'bloqueada';
         } 
-        else if (disciplina.status === 'bloqueada') {
+        else if (preReqAtendidos && novoStatus === 'bloqueada') {
           novoStatus = 'disponivel';
         }
 
@@ -203,10 +203,10 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
   const toggleDisciplina = useCallback((id: string) => {
     setDisciplinas((prev) => {
       const disciplina = prev.find((d) => d.id === id);
-      if (!disciplina || disciplina.status === 'bloqueada') return prev;
+      if (!disciplina) return prev;
 
       let novoStatus: StatusDisciplina;
-      if (disciplina.status === 'disponivel') {
+      if (disciplina.status === 'disponivel' || disciplina.status === 'bloqueada') {
         novoStatus = 'cursando';
       } else if (disciplina.status === 'cursando') {
         novoStatus = 'concluida';

@@ -7,20 +7,10 @@ import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { BarChart, ProgressChart } from 'react-native-chart-kit';
 
-const STORAGE_KEY_LEMBRETES = '@meus_lembretes_v1';
-const STORAGE_KEY_AULAS = '@meus_horarios_v1';
 const screenWidth = Dimensions.get('window').width;
 
 export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => void }) {
   const { disciplinas, atividades } = useDisciplinas();
-  const [proximosLembretes, setProximosLembretes] = useState<any[]>([]);
-  const [aulasHoje, setAulasHoje] = useState<any[]>([]);
-
-  // Inteligência do Dia Atual
-  const now = new Date();
-  const jsDay = now.getDay(); 
-  const currentDayIndex = jsDay === 0 ? -1 : jsDay - 1; 
-  const isWeekend = currentDayIndex < 0 || currentDayIndex > 4;
 
   // --- CÁLCULO DE ESTATÍSTICAS ---
   const totalDisciplinas = disciplinas.length || 1; 
@@ -109,41 +99,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
     decimalPlaces: 0,
   };
 
-  // --- CARREGAMENTO DE DADOS ---
-  const carregarDados = async () => {
-    try {
-      // 1. Carrega os Lembretes
-      const dadosLembretes = await AsyncStorage.getItem(STORAGE_KEY_LEMBRETES);
-      if (dadosLembretes) {
-        const todos = JSON.parse(dadosLembretes);
-        const hoje = now.toISOString().split('T')[0];
-        const pendentes = todos.filter((l: any) => !l.concluido && l.dataCompleta >= hoje);
-        pendentes.sort((a: any, b: any) => a.dataCompleta.localeCompare(b.dataCompleta));
-        setProximosLembretes(pendentes.slice(0, 3));
-      }
 
-      // 2. Carrega as Aulas de Hoje
-      if (!isWeekend) {
-        const dadosAulas = await AsyncStorage.getItem(STORAGE_KEY_AULAS);
-        if (dadosAulas) {
-          const todasAulas = JSON.parse(dadosAulas);
-          const filtradas = todasAulas
-            .filter((a: any) => a.diaSemana === currentDayIndex)
-            .sort((a: any, b: any) => a.horarioInicio.localeCompare(b.horarioInicio));
-          setAulasHoje(filtradas);
-        }
-      }
-    } catch (e) { console.error(e); }
-  };
-
-  useEffect(() => {
-    carregarDados();
-  }, []);
-
-  const formatarData = (dataStr: string) => {
-    const [_, mes, dia] = dataStr.split('-');
-    return `${dia}/${mes}`;
-  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -179,74 +135,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
 
         </View>
 
-        {/* --- AULAS DE HOJE --- */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Aulas de Hoje</Text>
-          <TouchableOpacity onPress={() => onChangeTab('horarios')}>
-            <Text style={styles.seeAllText}>Agenda Completa</Text>
-          </TouchableOpacity>
-        </View>
 
-        {isWeekend ? (
-          <View style={styles.emptyState}>
-            <CalendarDays size={32} color={colors.disponivel} />
-            <Text style={styles.emptyText}>Fim de semana! Aproveite para descansar ou adiantar os projetos.</Text>
-          </View>
-        ) : aulasHoje.length === 0 ? (
-          <View style={styles.emptyState}>
-            <CalendarDays size={32} color={colors.border} />
-            <Text style={styles.emptyText}>Nenhuma aula agendada para hoje. Dia livre! 🍃</Text>
-            <TouchableOpacity style={styles.addBtn} onPress={() => onChangeTab('horarios')}>
-              <Text style={styles.addBtnText}>Adicionar Aula</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View style={styles.aulasList}>
-            {aulasHoje.map(aula => (
-              <TouchableOpacity key={aula.id} style={styles.aulaDashboardCard} onPress={() => onChangeTab('horarios')} activeOpacity={0.7}>
-                <View style={styles.aulaTimeBox}>
-                  <Text style={styles.aulaTimeText}>{aula.horarioInicio}</Text>
-                  <Text style={styles.aulaTimeSub}>{aula.horarioFim}</Text>
-                </View>
-                <View style={styles.aulaInfoBox}>
-                  <Text style={styles.aulaTitle} numberOfLines={1}>{getNomeDisciplina(aula.disciplinaId)}</Text>
-                  <View style={styles.aulaLocalRow}>
-                    <MapPin size={12} color={colors.textMuted} />
-                    <Text style={styles.aulaLocalText} numberOfLines={1}>{aula.local}</Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
-        )}
-
-        {/* --- PRÓXIMOS PRAZOS --- */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Próximos Prazos</Text>
-        </View>
-
-        {proximosLembretes.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Clock size={32} color={colors.border} />
-            <Text style={styles.emptyText}>Tudo tranquilo por enquanto! Nenhum prazo próximo.</Text>
-            <TouchableOpacity style={styles.addBtn} onPress={() => onChangeTab('horarios')}>
-              <Text style={styles.addBtnText}>Adicionar Lembrete</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          proximosLembretes.map(lembrete => (
-            <TouchableOpacity key={lembrete.id} style={styles.lembreteCard} onPress={() => onChangeTab('horarios')} activeOpacity={0.7}>
-              <View style={styles.lembreteInfo}>
-                <Text style={styles.lembreteTitle} numberOfLines={1}>{lembrete.titulo}</Text>
-                <Text style={styles.lembreteCat}>{lembrete.categoria}</Text>
-              </View>
-              <View style={styles.lembreteDateBox}>
-                <Text style={styles.lembreteDate}>{formatarData(lembrete.dataCompleta)}</Text>
-              </View>
-              <ChevronRight size={20} color={colors.textMuted} />
-            </TouchableOpacity>
-          ))
-        )}
 
         {/* --- ANÁLISE DE DESEMPENHO --- */}
         <View style={styles.sectionHeader}>

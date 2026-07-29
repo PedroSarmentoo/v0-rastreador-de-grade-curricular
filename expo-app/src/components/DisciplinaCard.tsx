@@ -4,7 +4,7 @@ import { CheckSquare, PlaySquare, Square, Lock, GitBranch, ClipboardList, BookOp
 import { Disciplina } from '../types';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
-import { AvaliacoesModal } from './modals/AvaliacoesModal';
+
 import { AproveitamentoModal } from './modals/AproveitamentoModal';
 import { GraduationCap } from 'lucide-react-native';
 
@@ -14,12 +14,10 @@ interface Props {
 
 export function DisciplinaCard({ disciplina }: Props) {
   const { toggleDisciplina, disciplinas, avaliacoes } = useDisciplinas();
-  const [modalVisible, setModalVisible] = useState(false);
   const [aproveitamentoVisible, setAproveitamentoVisible] = useState(false);
   const { id, nome, status, preRequisitos, notaFinal, reprovacoes, cargaHoraria } = disciplina;
 
-  // Calculamos quantas provas temos no banco
-  const qtdProvas = avaliacoes[id]?.length || 0;
+
 
   const getCardStyle = () => {
     switch (status) {
@@ -84,7 +82,6 @@ export function DisciplinaCard({ disciplina }: Props) {
   };
 
   const preReqNomes = getPreRequisitosNomes();
-  const isDisabled = status === 'bloqueada';
   
   const StatusIcon = getIconComponent();
 
@@ -92,11 +89,10 @@ export function DisciplinaCard({ disciplina }: Props) {
     <>
       <Pressable
         onPress={() => toggleDisciplina(id)}
-        disabled={isDisabled}
         style={({ pressed }) => [
           styles.card, 
           getCardStyle(),
-          pressed && !isDisabled && { opacity: 0.7 }
+          pressed && { opacity: 0.7 }
         ]}
       >
         <View style={styles.header}>
@@ -149,31 +145,13 @@ export function DisciplinaCard({ disciplina }: Props) {
               )}
             </TouchableOpacity>
 
-            <TouchableOpacity 
-              style={styles.actionButton}
-              onPress={(e) => {
-                e.stopPropagation();
-                setModalVisible(true);
-              }}
-            >
-              <BookOpen size={16} color={getIconColor()} />
-              {qtdProvas > 0 && (
-                <View style={styles.badgeProvas}>
-                  <Text style={styles.badgeProvasText}>{qtdProvas}</Text>
-                </View>
-              )}
-            </TouchableOpacity>
+
           </View>
         )}
       </View>
       </Pressable>
 
-      <AvaliacoesModal
-        visible={modalVisible}
-        disciplinaId={id}
-        disciplinaNome={nome}
-        onClose={() => setModalVisible(false)}
-      />
+
 
       <AproveitamentoModal
         visible={aproveitamentoVisible}
