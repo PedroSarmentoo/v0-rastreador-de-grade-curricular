@@ -90,7 +90,7 @@ export function EstatisticasHeader() {
         <View style={styles.statCard}>
           <Lock size={20} color={colors.textMuted} />
           <Text style={styles.statValue}>{disciplinasBloqueadas}</Text>
-          <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>Bloqueadas</Text>
+          <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>Não tem os pré-requisitos</Text>
         </View>
       </View>
     </View>

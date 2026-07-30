@@ -121,7 +121,7 @@ export function DisciplinaCard({ disciplina }: Props) {
       <View style={styles.footerContainer}>
         <View style={styles.statusBadge}>
           <Text style={[styles.statusText, { color: getIconColor() }]}>
-            {status === 'concluida' ? 'Concluída' : status === 'cursando' ? 'Cursando' : status === 'disponivel' ? 'Disponível' : 'Bloqueada'}
+            {status === 'concluida' ? 'Concluída' : status === 'cursando' ? 'Cursando' : status === 'disponivel' ? 'Disponível' : 'Não tem os pré-requisitos'}
           </Text>
           {cargaHoraria && (
             <Text style={styles.cargaHorariaText}>{cargaHoraria}h</Text>

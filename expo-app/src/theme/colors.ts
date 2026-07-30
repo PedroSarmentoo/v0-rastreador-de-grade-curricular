@@ -20,9 +20,9 @@ export const colors = {
   disponivelBg: 'rgba(59, 130, 246, 0.15)',
   disponivelBorder: 'rgba(59, 130, 246, 0.4)',
   
-  bloqueada: '#6b7280',
-  bloqueadaBg: 'rgba(107, 114, 128, 0.1)',
-  bloqueadaBorder: 'rgba(107, 114, 128, 0.3)',
+  bloqueada: '#3b82f6',
+  bloqueadaBg: 'rgba(59, 130, 246, 0.15)',
+  bloqueadaBorder: 'rgba(59, 130, 246, 0.4)',
   
   cursando: '#f59e0b',
   cursandoBg: 'rgba(245, 158, 11, 0.15)',

@@ -42,7 +42,7 @@ export function Legenda() {
       <LegendaItem 
         IconComponent={Lock} 
         color={colors.bloqueada} 
-        label="Não tem os pré-requisitos necessários" 
+        label="Não tem os pré-requisitos" 
       />
     </View>
   );
