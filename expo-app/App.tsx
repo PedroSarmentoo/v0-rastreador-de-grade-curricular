@@ -4,12 +4,13 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
 
-import { GraduationCap, FileText, Settings, Home, Menu } from 'lucide-react-native';
+import { GraduationCap, FileText, Settings, Home, Menu, ArrowLeftRight } from 'lucide-react-native';
 
 import { DisciplinasProvider } from './src/contexts/DisciplinasContext';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { AtividadesScreen } from './src/screens/AtividadesScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
+import { EquivalenciasScreen } from './src/screens/EquivalenciasScreen';
 
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { colors } from './src/theme/colors';
@@ -27,7 +28,7 @@ const SafeAnalytics = () => {
 };
 
 function MainNavigator() {
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'grade' | 'atividades' | 'settings'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'grade' | 'atividades' | 'equivalencias' | 'settings'>('dashboard');
   const [isCollapsed, setIsCollapsed] = useState(true);
   const insets = useSafeAreaInsets();
 
@@ -63,6 +64,11 @@ function MainNavigator() {
             <FileText size={22} color={activeTab === 'atividades' ? colors.disponivel : colors.textMuted} />
             {!isCollapsed && <Text style={[styles.navLabel, activeTab === 'atividades' && styles.navLabelActive]}>Atividades ACC</Text>}
           </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.navItem, isCollapsed && styles.navItemCollapsed, activeTab === 'equivalencias' && styles.navItemActive]} onPress={() => setActiveTab('equivalencias')} activeOpacity={0.7}>
+            <ArrowLeftRight size={22} color={activeTab === 'equivalencias' ? colors.disponivel : colors.textMuted} />
+            {!isCollapsed && <Text style={[styles.navLabel, activeTab === 'equivalencias' && styles.navLabelActive]}>Equivalências</Text>}
+          </TouchableOpacity>
         </View>
 
         <View style={styles.navFooter}>
@@ -78,6 +84,7 @@ function MainNavigator() {
         {activeTab === 'dashboard' && <DashboardScreen onChangeTab={setActiveTab} />}
         {activeTab === 'grade' && <HomeScreen />}
         {activeTab === 'atividades' && <AtividadesScreen />}
+        {activeTab === 'equivalencias' && <EquivalenciasScreen />}
         {activeTab === 'settings' && <SettingsScreen onNavigateToGrade={() => setActiveTab('grade')} />}
       </View>
     </View>
