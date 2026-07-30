@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TextInput, FlatList, SectionList, TouchableOpac
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Search, ChevronDown, ChevronUp, BookOpen, Clock } from 'lucide-react-native';
 import { colors } from '../theme/colors';
+import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { equivalenciasDados, GrupoEquivalencia } from '../data/equivalencias';
 
 if (Platform.OS === 'android') {
@@ -64,6 +65,19 @@ function EquivalenciaItem({ grupo }: { grupo: GrupoEquivalencia }) {
 
 export function EquivalenciasScreen() {
   const [busca, setBusca] = useState('');
+  const { nomeCurso } = useDisciplinas();
+
+  if (nomeCurso !== 'Engenharia de Sistemas') {
+    return (
+      <SafeAreaView style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 20 }]} edges={['top']}>
+        <BookOpen size={48} color={colors.textMuted} style={{ marginBottom: 16 }} />
+        <Text style={[styles.title, { textAlign: 'center' }]}>Recurso Indisponível</Text>
+        <Text style={[styles.subtitle, { textAlign: 'center' }]}>
+          A tabela de equivalências está disponível no momento apenas para o curso de Engenharia de Sistemas.
+        </Text>
+      </SafeAreaView>
+    );
+  }
 
   const dadosFiltradosAgrupados = useMemo(() => {
     let dados = equivalenciasDados;

@@ -363,6 +363,7 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
     const semestresOfertaDois = [1, 3, 5, 6, 8, 10];
     
     const isOferecidaNesteSemestre = (semestreDaMatriz: number, civilSem: number) => {
+      if (nomeCurso === 'Sistemas de Informação') return true;
       const eSegundoSemestre = semestresOfertaDois.includes(semestreDaMatriz);
       return (eSegundoSemestre && civilSem === 2) || (!eSegundoSemestre && civilSem === 1);
     };
@@ -420,7 +421,7 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
     const semestreCalculado = semestresTotaisNoFuturo % 2 === 0 ? 2 : 1;
 
     return `${anoCalculado}.${semestreCalculado}`;
-  }, [disciplinas]);
+  }, [disciplinas, nomeCurso]);
 
   const semestres = useMemo(
     () => [...new Set(disciplinas.map((d) => d.semestre))].sort((a, b) => a - b),
