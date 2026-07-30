@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, useWindowDimensions, TouchableOpacity } from 'react-native';
 // 1. Nova importação dos ícones do Lucide
-import { Undo2, CheckCheck } from 'lucide-react-native';
+import { Undo2, CheckCheck, PlayCircle } from 'lucide-react-native';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { DisciplinaCard } from './DisciplinaCard';
@@ -19,6 +19,8 @@ export function SemestreSection({ semestre }: Props) {
   const concluidas = disciplinas.filter((d) => d.status === 'concluida').length;
   const total = disciplinas.length;
   const todasConcluidas = concluidas === total && total > 0;
+  const cursando = disciplinas.filter((d) => d.status === 'cursando').length;
+  const todasCursando = cursando === total && total > 0;
 
   // Definimos se é um ecrã "largo" (Web/Tablet) ou "estreito" (Telemóvel)
   const isLargeScreen = width > 600;
@@ -33,19 +35,26 @@ export function SemestreSection({ semestre }: Props) {
             {concluidas}/{total} concluídas
           </Text>
           <TouchableOpacity 
-            style={[styles.botaoConcluirTudo, todasConcluidas && styles.botaoDesfazer]} 
+            style={[
+              styles.botaoAcaoBase,
+              todasConcluidas ? styles.botaoDesfazer : todasCursando ? styles.botaoConcluirTudo : styles.botaoCursarTudo
+            ]} 
             onPress={() => toggleSemestre(semestre)}
             activeOpacity={0.7}
           >
-            {/* 2. Lógica atualizada para os novos ícones */}
             {todasConcluidas ? (
               <Undo2 size={16} color={colors.textMuted} />
-            ) : (
+            ) : todasCursando ? (
               <CheckCheck size={16} color={colors.concluida} />
+            ) : (
+              <PlayCircle size={16} color={colors.cursando} />
             )}
             
-            <Text style={[styles.textoBotao, todasConcluidas && { color: colors.textMuted }]}>
-              {todasConcluidas ? "Desmarcar Tudo" : "Concluir Todas"}
+            <Text style={[
+              styles.textoBotaoBase,
+              todasConcluidas ? { color: colors.textMuted } : todasCursando ? { color: colors.concluida } : { color: colors.cursando }
+            ]}>
+              {todasConcluidas ? "Desmarcar Tudo" : todasCursando ? "Concluir Todas" : "Cursar Todas"}
             </Text>
           </TouchableOpacity>
         </View>
@@ -93,30 +102,37 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: 4,
   },
+
   contador: {
     fontSize: 13,
     color: colors.textMuted,
   },
-  botaoConcluirTudo: {
+  botaoAcaoBase: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6, // Aumentei levemente o gap para ficar mais bonito com o Lucide
-    backgroundColor: colors.concluidaBg,
+    gap: 6,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
     borderWidth: 1,
+  },
+  textoBotaoBase: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  botaoCursarTudo: {
+    backgroundColor: colors.cursandoBg,
+    borderColor: colors.cursandoBorder,
+  },
+  botaoConcluirTudo: {
+    backgroundColor: colors.concluidaBg,
     borderColor: colors.concluidaBorder,
   },
   botaoDesfazer: {
     backgroundColor: colors.surfaceLight,
     borderColor: colors.border,
   },
-  textoBotao: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.concluida,
-  },
+
   list: {
     gap: 12,
   },

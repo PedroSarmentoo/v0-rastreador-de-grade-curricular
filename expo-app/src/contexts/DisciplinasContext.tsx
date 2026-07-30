@@ -25,6 +25,7 @@ interface DisciplinasContextData {
   arvoresBase: DisciplinaNode[];
   toggleDisciplina: (id: string) => void;
   toggleSemestre: (semestre: number) => void;
+
   
   nomeCurso: string;
   setNomeCurso: (nome: string) => void;
@@ -227,11 +228,20 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
       const discSemestre = prev.filter(d => d.semestre === semestre);
       if (discSemestre.length === 0) return prev;
 
+      const todasCursando = discSemestre.every(d => d.status === 'cursando');
       const todasConcluidas = discSemestre.every(d => d.status === 'concluida');
       
       const novaLista = prev.map(d => {
         if (d.semestre === semestre) {
-          return { ...d, status: (todasConcluidas ? 'disponivel' : 'concluida') as StatusDisciplina };
+          let nextStatus: StatusDisciplina = 'cursando';
+          if (todasConcluidas) {
+            nextStatus = 'disponivel';
+          } else if (todasCursando) {
+            nextStatus = 'concluida';
+          } else {
+            nextStatus = 'cursando';
+          }
+          return { ...d, status: nextStatus };
         }
         return d;
       });
@@ -386,7 +396,13 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
         return preReqResolvido;
       });
 
-      disciplinasLiberadas.sort((a, b) => a.semestre - b.semestre);
+      disciplinasLiberadas.sort((a, b) => {
+        const dependentesA = disciplinas.filter(x => x.preRequisitos.includes(a.id)).length;
+        const dependentesB = disciplinas.filter(x => x.preRequisitos.includes(b.id)).length;
+        if (dependentesB !== dependentesA) return dependentesB - dependentesA;
+        return a.semestre - b.semestre;
+      });
+
       const limitadasAoMaximo = disciplinasLiberadas.slice(0, MAX_MATERIAS_POR_SEMESTRE);
 
       if (limitadasAoMaximo.length > 0) {
@@ -493,6 +509,7 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
         arvoresBase,
         toggleDisciplina,
         toggleSemestre,
+
         nomeCurso,
         setNomeCurso: handleSetNomeCurso,
         atividades,
