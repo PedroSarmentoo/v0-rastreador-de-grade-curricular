@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet, FlatList, TextInput, ScrollView, Alert, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, FlatList, TextInput, ScrollView, Platform } from 'react-native';
+import { AppModal } from '../animations';
+import { feedback } from '../feedback';
 import { X, Plus, Trash2, Pencil, Check, Paperclip, Download } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Sharing from 'expo-sharing';
@@ -75,11 +77,8 @@ export function AvaliacoesModal({ visible, disciplinaId, disciplinaNome, onClose
   };
 
   const showAlert = (title: string, message: string) => {
-    if (Platform.OS === 'web') {
-      window.alert(message);
-    } else {
-      Alert.alert(title, message);
-    }
+    const type = title === 'Sucesso' ? 'success' : title === 'Aviso' ? 'warning' : 'error';
+    feedback.notify({ type, message });
   };
 
   const handleSave = () => {
@@ -234,7 +233,7 @@ export function AvaliacoesModal({ visible, disciplinaId, disciplinaNome, onClose
   };
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       animationType="slide"
       transparent={true}
@@ -377,7 +376,7 @@ export function AvaliacoesModal({ visible, disciplinaId, disciplinaNome, onClose
           />
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

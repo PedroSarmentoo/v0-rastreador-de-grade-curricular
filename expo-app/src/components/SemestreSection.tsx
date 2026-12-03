@@ -5,12 +5,16 @@ import { Undo2, CheckCheck, PlayCircle } from 'lucide-react-native';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { DisciplinaCard } from './DisciplinaCard';
+import { FadeInView, AnimatedProgressBar, webTransition } from './animations';
+import { FiltroStatus, combinaFiltro } from './FiltroGrade';
 
 interface Props {
   semestre: number;
+  filtro?: FiltroStatus;
+  busca?: string;
 }
 
-export function SemestreSection({ semestre }: Props) {
+export function SemestreSection({ semestre, filtro = 'todas', busca = '' }: Props) {
   // Obtemos a largura atual da tela
   const { width } = useWindowDimensions();
   const { getDisciplinasPorSemestre, toggleSemestre } = useDisciplinas();
@@ -24,9 +28,14 @@ export function SemestreSection({ semestre }: Props) {
 
   // Definimos se é um ecrã "largo" (Web/Tablet) ou "estreito" (Telemóvel)
   const isLargeScreen = width > 600;
+  const filtrando = filtro !== 'todas' || busca.trim() !== '';
+  const visiveis = filtrando ? disciplinas.filter((d) => combinaFiltro(d, filtro, busca.trim())) : disciplinas;
+  if (visiveis.length === 0) return null;
+  // Atraso escalonado: semestres e cards entram em cascata (limitado para não demorar)
+  const baseDelay = Math.min((semestre - 1) * 70, 420);
 
   return (
-    <View style={styles.container}>
+    <FadeInView style={styles.container} delay={baseDelay} offsetY={16}>
       <View style={styles.header}>
         <Text style={styles.titulo}>{semestre}º Semestre</Text>
         
@@ -37,6 +46,7 @@ export function SemestreSection({ semestre }: Props) {
           <TouchableOpacity 
             style={[
               styles.botaoAcaoBase,
+              webTransition(),
               todasConcluidas ? styles.botaoDesfazer : todasCursando ? styles.botaoConcluirTudo : styles.botaoCursarTudo
             ]} 
             onPress={() => toggleSemestre(semestre)}
@@ -59,15 +69,27 @@ export function SemestreSection({ semestre }: Props) {
           </TouchableOpacity>
         </View>
       </View>
+
+      <AnimatedProgressBar
+        progress={total > 0 ? (concluidas / total) * 100 : 0}
+        color={colors.concluida}
+        trackColor={colors.surfaceLight}
+        height={4}
+        delay={baseDelay + 150}
+        style={styles.progresso}
+      />
       
       {/* O estilo da lista agora muda dinamicamente */}
       <View style={[
         styles.list, 
         isLargeScreen ? styles.gridRow : styles.gridColumn
       ]}>
-        {disciplinas.map((disciplina) => (
-          <View 
-            key={disciplina.id} 
+        {visiveis.map((disciplina, index) => (
+          <FadeInView
+            key={disciplina.id}
+            delay={baseDelay + Math.min(index * 45, 360)}
+            offsetY={10}
+            scaleFrom={0.97}
             style={{ 
               // Se for ecrã largo, cada card ocupa ~48% (para caberem 2). 
               // Se for estreito, ocupa 100%.
@@ -75,10 +97,10 @@ export function SemestreSection({ semestre }: Props) {
             }}
           >
             <DisciplinaCard disciplina={disciplina} />
-          </View>
+          </FadeInView>
         ))}
       </View>
-    </View>
+    </FadeInView>
   );
 }
 
@@ -103,6 +125,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
 
+  progresso: {
+    marginHorizontal: 6,
+    marginBottom: 12,
+  },
   contador: {
     fontSize: 13,
     color: colors.textMuted,

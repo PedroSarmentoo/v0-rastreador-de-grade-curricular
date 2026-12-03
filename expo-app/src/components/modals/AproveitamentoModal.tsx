@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet, TextInput, ScrollView, Alert, Platform } from 'react-native';
-import { X, Plus, Trash2, GraduationCap } from 'lucide-react-native';
+import { View, Text, TouchableOpacity, StyleSheet, TextInput, ScrollView, Platform } from 'react-native';
+import { AppModal } from '../animations';
+import { feedback } from '../feedback';
+import { getMediaAprovacao, parsePeriodo, PERIODO_INICIO_MEDIA_ATUAL, MEDIA_ANTIGA, MEDIA_ATUAL } from '../../utils/regrasAprovacao';
+import { X, Plus, Trash2, GraduationCap, AlertTriangle, Info } from 'lucide-react-native';
 import { colors } from '../../theme/colors';
 import { useDisciplinas } from '../../contexts/DisciplinasContext';
 import { Disciplina, Reprovacao } from '../../types';
@@ -15,6 +18,9 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
   const { updateDisciplinaData } = useDisciplinas();
   
   const [notaFinal, setNotaFinal] = useState('');
+  // Semestre em que a nota final foi obtida: define se vale a média antiga (70) ou a atual (60)
+  const [aprovAno, setAprovAno] = useState('');
+  const [aprovSemestre, setAprovSemestre] = useState<'1' | '2'>('1');
   const [reprovacoes, setReprovacoes] = useState<Reprovacao[]>([]);
   
   // States for new "reprovação" form
@@ -27,6 +33,9 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
   useEffect(() => {
     if (visible) {
       setNotaFinal(disciplina.notaFinal !== undefined ? disciplina.notaFinal.toString() : '');
+      const p = parsePeriodo(disciplina.periodoAprovacao);
+      setAprovAno(p ? String(p.ano) : '');
+      setAprovSemestre(p ? (String(p.semestre) as '1' | '2') : '1');
       setReprovacoes(disciplina.reprovacoes || []);
       setMostrarFormReprovacao(false);
       resetReprovacaoForm();
@@ -41,15 +50,25 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
   };
 
   const showAlert = (title: string, message: string) => {
-    if (Platform.OS === 'web') {
-      window.alert(message);
-    } else {
-      Alert.alert(title, message);
-    }
+    const type = title === 'Sucesso' ? 'success' : title === 'Aviso' ? 'warning' : 'error';
+    feedback.notify({ type, message });
   };
 
+  // --- Regra de média aplicada à nota final ---
+  const anoValido = /^[0-9]{4}$/.test(aprovAno.trim());
+  const periodoNotaFinal = anoValido ? `${aprovAno.trim()}.${aprovSemestre}` : undefined;
+  const mediaNotaFinal = getMediaAprovacao(periodoNotaFinal);
+  const notaFinalNum = parseFloat(notaFinal.replace(',', '.'));
+  const notaAbaixoDaMedia = !isNaN(notaFinalNum) && notaFinalNum < mediaNotaFinal;
+
+  // --- Regra de média aplicada à reprovação sendo cadastrada ---
+  const anoReprovValido = /^[0-9]{4}$/.test(periodoAno.trim());
+  const mediaReprovacao = getMediaAprovacao(anoReprovValido ? `${periodoAno.trim()}.${periodoSemestre}` : undefined);
+  const notaReprovNum = parseFloat(notaReprovacao.replace(',', '.'));
+  const notaReprovAprovaria = motivoReprovacao === 'nota' && !isNaN(notaReprovNum) && notaReprovNum >= mediaReprovacao;
+
   const handleSaveGlobal = () => {
-    const updates: Partial<Pick<Disciplina, 'notaFinal' | 'reprovacoes'>> = {};
+    const updates: Partial<Pick<Disciplina, 'notaFinal' | 'periodoAprovacao' | 'reprovacoes'>> = {};
     
     if (notaFinal.trim() !== '') {
       const parsedNota = parseFloat(notaFinal.replace(',', '.'));
@@ -61,6 +80,12 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
     } else {
       updates.notaFinal = undefined;
     }
+
+    if (aprovAno.trim() !== '' && !anoValido) {
+      showAlert('Erro', 'Informe o ano com 4 dígitos (ex: 2026).');
+      return;
+    }
+    updates.periodoAprovacao = periodoNotaFinal;
     
     updates.reprovacoes = reprovacoes;
     
@@ -105,7 +130,7 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
   };
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       animationType="slide"
       transparent={true}
@@ -142,6 +167,41 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
                 keyboardType="numeric"
               />
               <Text style={styles.helpText}>A nota final que você tirou (ou está tirando) nesta disciplina.</Text>
+
+              <Text style={[styles.inputLabel, { marginTop: 16 }]}>Semestre da nota (opcional)</Text>
+              <View style={styles.semestreRow}>
+                <TextInput
+                  style={[styles.input, styles.semestreAnoInput]}
+                  value={aprovAno}
+                  onChangeText={setAprovAno}
+                  placeholder="Ex: 2026"
+                  keyboardType="numeric"
+                  maxLength={4}
+                  placeholderTextColor={colors.textMuted}
+                />
+                <View style={styles.semestrePeriodoContainer}>
+                  {(['1', '2'] as const).map((sem) => (
+                    <TouchableOpacity
+                      key={sem}
+                      style={[styles.toggleButton, aprovSemestre === sem && styles.toggleButtonActive]}
+                      onPress={() => setAprovSemestre(sem)}
+                    >
+                      <Text style={[styles.toggleButtonText, aprovSemestre === sem && styles.toggleButtonTextActive]}>{sem}º Sem</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              <View style={[styles.regraBox, notaAbaixoDaMedia && styles.regraBoxAlerta]}>
+                {notaAbaixoDaMedia ? <AlertTriangle size={16} color={colors.cursando} /> : <Info size={16} color={colors.textMuted} />}
+                <Text style={[styles.regraTexto, notaAbaixoDaMedia && { color: colors.cursando }]}>
+                  {notaAbaixoDaMedia
+                    ? `Abaixo da média de aprovação (${mediaNotaFinal})${periodoNotaFinal ? ` em ${periodoNotaFinal}` : ''}. Com essa nota a disciplina não seria aprovada por média.`
+                    : periodoNotaFinal
+                      ? `Em ${periodoNotaFinal} a média para aprovação ${mediaNotaFinal === MEDIA_ATUAL ? 'é' : 'era'} ${mediaNotaFinal}.`
+                      : `Média para aprovação: ${MEDIA_ATUAL} desde ${PERIODO_INICIO_MEDIA_ATUAL} (antes era ${MEDIA_ANTIGA}). Informe o semestre para notas antigas.`}
+                </Text>
+              </View>
             </View>
 
             {/* FAILED ATTEMPTS */}
@@ -236,6 +296,15 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
                     </View>
                   </View>
 
+                  {notaReprovAprovaria && (
+                    <View style={[styles.regraBox, styles.regraBoxAlerta, { marginTop: 0, marginBottom: 12 }]}>
+                      <AlertTriangle size={16} color={colors.cursando} />
+                      <Text style={[styles.regraTexto, { color: colors.cursando }]}>
+                        {`Nota ${notaReprovNum} atinge a média de aprovação (${mediaReprovacao})${anoReprovValido ? ` vigente em ${periodoAno.trim()}.${periodoSemestre}` : ''}. Confira se foi mesmo reprovação por nota.`}
+                      </Text>
+                    </View>
+                  )}
+
                   <View style={styles.formReprovacaoActions}>
                     <TouchableOpacity style={styles.cancelBtn} onPress={() => setMostrarFormReprovacao(false)}>
                       <Text style={styles.cancelBtnText}>Cancelar</Text>
@@ -256,11 +325,24 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 
 const styles = StyleSheet.create({
+  regraBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginTop: 12,
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceLight,
+  },
+  regraBoxAlerta: { borderColor: colors.cursandoBorder, backgroundColor: colors.cursandoBg },
+  regraTexto: { flex: 1, fontSize: 12, lineHeight: 17, color: colors.textMuted },
   overlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.7)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '90%', minHeight: '50%' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.border },

@@ -3,9 +3,11 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Target, Clock, ChevronRight, TrendingUp, MapPin, CalendarDays, Award, PieChart, Activity, AlertTriangle, TrendingDown, Frown } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { MEDIA_ATUAL } from '../utils/regrasAprovacao';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { BarChart, ProgressChart } from 'react-native-chart-kit';
+import { FadeInView, AnimatedCounter } from '../components/animations';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -29,8 +31,8 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
     let reprovAmbos = 0;
     
     // Ranges for Histogram
-    let range0to49 = 0;
-    let range50to69 = 0;
+    let rangeReprovado = 0; // abaixo da média atual
+    let rangeMedia = 0;     // da média atual até 69
     let range70to89 = 0;
     let range90to100 = 0;
 
@@ -43,8 +45,8 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
         notasList.push({ nome: d.nome, nota: d.notaFinal });
         notaSum += d.notaFinal;
         
-        if (d.notaFinal < 50) range0to49++;
-        else if (d.notaFinal < 70) range50to69++;
+        if (d.notaFinal < MEDIA_ATUAL) rangeReprovado++;
+        else if (d.notaFinal < 70) rangeMedia++;
         else if (d.notaFinal < 90) range70to89++;
         else range90to100++;
       }
@@ -82,7 +84,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
       countConcluidas,
       taxaSucesso,
       tentativasTotais,
-      histograma: [range0to49, range50to69, range70to89, range90to100]
+      histograma: [rangeReprovado, rangeMedia, range70to89, range90to100]
     };
   }, [disciplinas]);
 
@@ -104,10 +106,10 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <View>
+        <FadeInView offsetY={0} offsetX={-12}>
           <Text style={styles.greeting}>Olá, Estudante! 👋</Text>
           <Text style={styles.subtitle}>Aqui está o seu resumo acadêmico</Text>
-        </View>
+        </FadeInView>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -116,22 +118,22 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
         <Text style={styles.sectionTitle}>Visão Geral</Text>
         <View style={styles.statsGrid}>
           
-          <View style={styles.statCard}>
+          <FadeInView delay={60} offsetY={14} scaleFrom={0.96} style={styles.statCard}>
             <View style={[styles.statIconBox, { backgroundColor: 'rgba(59, 130, 246, 0.1)' }]}>
               <TrendingUp size={20} color="#3B82F6" />
             </View>
-            <Text style={styles.statValue}>{progressoCurso}%</Text>
+            <AnimatedCounter value={progressoCurso} suffix="%" delay={150} style={styles.statValue} />
             <Text style={styles.statLabel}>Curso Concluído</Text>
-          </View>
+          </FadeInView>
 
-          <View style={styles.statCard}>
+          <FadeInView delay={130} offsetY={14} scaleFrom={0.96} style={styles.statCard}>
             <View style={[styles.statIconBox, { backgroundColor: 'rgba(245, 158, 11, 0.1)' }]}>
               <Target size={20} color="#F59E0B" />
             </View>
-            <Text style={styles.statValue}>{Math.max(0, 200 - horasAcc)}h</Text>
+            <AnimatedCounter value={Math.max(0, 200 - horasAcc)} suffix="h" delay={200} style={styles.statValue} />
             <Text style={styles.statLabel}>Horas Faltantes</Text>
             <Text style={styles.statSubValueRight}>Total: {horasAcc}h</Text>
-          </View>
+          </FadeInView>
 
         </View>
 
@@ -143,22 +145,26 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
         </View>
 
         {/* CARD CR / MÉDIA GERAL */}
-        <View style={styles.crCard}>
+        <FadeInView delay={200} offsetY={14} style={styles.crCard}>
           <Text style={styles.crLabel}>Coeficiente de Rendimento (CR)</Text>
           <View style={styles.crValueContainer}>
-            <Award size={32} color={parseFloat(stats.mediaGeral) >= 70 ? colors.concluida : parseFloat(stats.mediaGeral) > 0 ? colors.cursando : colors.textMuted} style={{marginRight: 8}} />
-            <Text style={[ styles.crValue, { color: parseFloat(stats.mediaGeral) >= 70 ? colors.concluida : parseFloat(stats.mediaGeral) > 0 ? colors.cursando : colors.textMuted } ]}>
-              {stats.mediaGeral}
-            </Text>
+            <Award size={32} color={parseFloat(stats.mediaGeral) >= MEDIA_ATUAL ? colors.concluida : parseFloat(stats.mediaGeral) > 0 ? colors.cursando : colors.textMuted} style={{marginRight: 8}} />
+            <AnimatedCounter
+              value={parseFloat(stats.mediaGeral)}
+              decimals={1}
+              delay={250}
+              duration={1000}
+              style={[ styles.crValue, { color: parseFloat(stats.mediaGeral) >= MEDIA_ATUAL ? colors.concluida : parseFloat(stats.mediaGeral) > 0 ? colors.cursando : colors.textMuted } ]}
+            />
           </View>
           <Text style={styles.crSubtext}>
             Média baseada nas {stats.totalComNota} notas registradas.
           </Text>
-        </View>
+        </FadeInView>
 
         {/* SEÇÃO GRÁFICO - TAXA DE SUCESSO */}
         {stats.tentativasTotais > 0 && (
-          <View style={styles.dashboardSection}>
+          <FadeInView delay={270} offsetY={14} style={styles.dashboardSection}>
             <View style={styles.dashboardSectionHeader}>
               <PieChart size={20} color={colors.disponivel} />
               <Text style={styles.dashboardSectionTitle}>Taxa de Aprovação</Text>
@@ -189,12 +195,12 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
                 </Text>
               </View>
             </View>
-          </View>
+          </FadeInView>
         )}
 
         {/* SEÇÃO GRÁFICO - DISTRIBUIÇÃO DAS NOTAS */}
         {stats.totalComNota > 0 && (
-          <View style={styles.dashboardSection}>
+          <FadeInView delay={340} offsetY={14} style={styles.dashboardSection}>
             <View style={styles.dashboardSectionHeader}>
               <Activity size={20} color={colors.cursando} />
               <Text style={styles.dashboardSectionTitle}>Distribuição das Notas</Text>
@@ -203,7 +209,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
             <View style={styles.barChartWrapper}>
               <BarChart
                 data={{
-                  labels: ["0-49", "50-69", "70-89", "90-100"],
+                  labels: [`0-${MEDIA_ATUAL - 1}`, `${MEDIA_ATUAL}-69`, "70-89", "90-100"],
                   datasets: [{ data: stats.histograma }]
                 }}
                 width={screenWidth - 80}
@@ -221,11 +227,11 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
                 style={styles.chartStyle}
               />
             </View>
-          </View>
+          </FadeInView>
         )}
 
         {/* SEÇÃO REPROVAÇÕES */}
-        <View style={styles.dashboardSection}>
+        <FadeInView delay={410} offsetY={14} style={styles.dashboardSection}>
           <View style={styles.dashboardSectionHeader}>
             <AlertTriangle size={20} color={colors.error} />
             <Text style={styles.dashboardSectionTitle}>Histórico de Reprovações</Text>
@@ -249,11 +255,11 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
               <Text style={styles.statBoxLabel}>Ambos</Text>
             </View>
           </View>
-        </View>
+        </FadeInView>
 
         {/* SEÇÃO MELHORES DISCIPLINAS */}
         {stats.melhores.length > 0 && (
-          <View style={styles.dashboardSection}>
+          <FadeInView delay={480} offsetY={14} style={styles.dashboardSection}>
             <View style={styles.dashboardSectionHeader}>
               <TrendingUp size={20} color={colors.concluida} />
               <Text style={styles.dashboardSectionTitle}>Top 3 Melhores Notas</Text>
@@ -264,12 +270,12 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
                 <Text style={[ styles.rankingNota, {color: colors.concluida}]}>{item.nota.toFixed(1)}</Text>
               </View>
             ))}
-          </View>
+          </FadeInView>
         )}
 
         {/* SEÇÃO PIORES DISCIPLINAS */}
         {stats.piores.length > 0 && (
-          <View style={styles.dashboardSection}>
+          <FadeInView delay={550} offsetY={14} style={styles.dashboardSection}>
             <View style={styles.dashboardSectionHeader}>
               <TrendingDown size={20} color={colors.error} />
               <Text style={styles.dashboardSectionTitle}>Maiores Dificuldades</Text>
@@ -280,16 +286,16 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
                 <Text style={[ styles.rankingNota, {color: colors.error}]}>{item.nota.toFixed(1)}</Text>
               </View>
             ))}
-          </View>
+          </FadeInView>
         )}
 
         {stats.totalComNota === 0 && stats.totalReprovacoes === 0 && (
-          <View style={styles.emptyStateStats}>
+          <FadeInView delay={600} offsetY={14} style={styles.emptyStateStats}>
             <Frown size={48} color={colors.border} />
             <Text style={styles.emptyStateText}>
               Ainda não há dados suficientes.{'\n'}Adicione notas nas disciplinas para desbloquear estas estatísticas.
             </Text>
-          </View>
+          </FadeInView>
         )}
 
       </ScrollView>

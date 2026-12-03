@@ -1,11 +1,13 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { ScrollView, StyleSheet, View, Text, TouchableOpacity, Modal, Alert, Platform, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, Text, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
+import { AppModal, FadeInView, ScalePressable } from '../components/animations';
+import { useFeedback } from '../components/feedback';
+import { FiltroGrade, FiltroStatus, combinaFiltro } from '../components/FiltroGrade';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BookOpen, X, CheckCircle, Info, Sparkles, Flame } from 'lucide-react-native';
+import { BookOpen, X, CheckCircle, Info, Sparkles, Flame, SearchX } from 'lucide-react-native';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { EstatisticasHeader } from '../components/EstatisticasHeader';
-import { Legenda } from '../components/Legenda';
 import { SemestreSection } from '../components/SemestreSection';
 import { Confetti } from '../components/Confetti';
 
@@ -17,6 +19,20 @@ export function HomeScreen() {
 
   const [modalPlanejamentoVisible, setModalPlanejamentoVisible] = useState(false);
   const [materiasSelecionadas, setMateriasSelecionadas] = useState<string[]>([]);
+  const [filtro, setFiltro] = useState<FiltroStatus>('todas');
+  const [busca, setBusca] = useState('');
+  const { confirm, notify } = useFeedback();
+
+  const contagem = useMemo(() => {
+    const c: Record<FiltroStatus, number> = { todas: 0, disponivel: 0, cursando: 0, concluida: 0, bloqueada: 0 };
+    disciplinas.forEach(d => {
+      if (!combinaFiltro(d, 'todas', busca)) return;
+      c.todas++;
+      c[d.status]++;
+    });
+    return c;
+  }, [disciplinas, busca]);
+  const nenhumResultado = contagem[filtro] === 0;
 
   // Filtra apenas as matérias que o aluno já tem os pré-requisitos concluídos
   const materiasDisponiveis = useMemo(() => {
@@ -89,37 +105,22 @@ export function HomeScreen() {
     );
   };
 
-  const confirmarMatricula = () => {
+  const confirmarMatricula = async () => {
     if (materiasSelecionadas.length === 0) return;
     
-    const avisoExtra = resumoPlanejamento.totalHoras > 360 ? "\n\nAviso: Esta é uma carga horária alta. Tem certeza que deseja prosseguir?" : "";
-    const mensagem = `Deseja iniciar o semestre com ${resumoPlanejamento.quantidade} matérias (${resumoPlanejamento.totalHoras}h totais)?${avisoExtra}`;
-
-    if (Platform.OS === 'web') {
-      const confirma = window.confirm(mensagem);
-      if (confirma) {
-        matricular(materiasSelecionadas);
-        setModalPlanejamentoVisible(false);
-        setMateriasSelecionadas([]);
-      }
-    } else {
-      Alert.alert(
-        "Confirmar Matrícula",
-        mensagem,
-        [
-          { text: "Cancelar", style: "cancel" },
-          { 
-            text: "Confirmar", 
-            style: resumoPlanejamento.totalHoras > 360 ? "destructive" : "default",
-            onPress: () => {
-              matricular(materiasSelecionadas);
-              setModalPlanejamentoVisible(false);
-              setMateriasSelecionadas([]);
-            }
-          }
-        ]
-      );
-    }
+    const pesado = resumoPlanejamento.totalHoras > 360;
+    const ok = await confirm({
+      title: 'Confirmar matrícula?',
+      message: `Iniciar o semestre com ${resumoPlanejamento.quantidade} matérias (${resumoPlanejamento.totalHoras}h no total)?` +
+        (pesado ? '\n\nAtenção: essa carga horária é alta.' : ''),
+      confirmLabel: 'Matricular',
+      destructive: pesado,
+    });
+    if (!ok) return;
+    matricular(materiasSelecionadas);
+    setModalPlanejamentoVisible(false);
+    notify({ type: 'success', title: 'Bom semestre! 🎓', message: `${materiasSelecionadas.length} matérias marcadas como "cursando".` });
+    setMateriasSelecionadas([]);
   };
 
   return (
@@ -133,38 +134,42 @@ export function HomeScreen() {
       >
         <EstatisticasHeader />
         
-        <View style={[styles.actionContainer, !isDesktop && styles.actionContainerMobile]}>
-          {isDesktop && <View style={styles.spacerLeft} />}
-          
-          <View style={styles.centerLegenda}>
-            <Legenda />
-          </View>
-          
-          <View style={[styles.rightAction, !isDesktop && styles.rightActionMobile]}>
-            <TouchableOpacity 
-              style={styles.inlinePlanButton}
-              onPress={() => setModalPlanejamentoVisible(true)}
-              activeOpacity={0.8}
-            >
-              <BookOpen size={20} color="#FFF" />
-              <Text style={styles.inlinePlanButtonText}>Montar Semestre</Text>
-              
-              {materiasSelecionadas.length > 0 && (
-                <View style={styles.inlineBadge}>
-                  <Text style={styles.inlineBadgeText}>{materiasSelecionadas.length}</Text>
-                </View>
-              )}
+        <FadeInView delay={200} style={[styles.actionContainer, !isDesktop && styles.actionContainerMobile]}>
+          <FiltroGrade filtro={filtro} onFiltro={setFiltro} busca={busca} onBusca={setBusca} contagem={contagem} />
+
+          <ScalePressable
+            style={[styles.inlinePlanButton, !isDesktop && { alignSelf: 'stretch' }]}
+            onPress={() => setModalPlanejamentoVisible(true)}
+            pressedScale={0.96}
+          >
+            <BookOpen size={20} color="#FFF" />
+            <Text style={styles.inlinePlanButtonText}>Montar Semestre</Text>
+            {materiasSelecionadas.length > 0 && (
+              <View style={styles.inlineBadge}>
+                <Text style={styles.inlineBadgeText}>{materiasSelecionadas.length}</Text>
+              </View>
+            )}
+          </ScalePressable>
+        </FadeInView>
+
+        {nenhumResultado && (
+          <FadeInView style={styles.semResultado}>
+            <SearchX size={40} color={colors.textMuted} />
+            <Text style={styles.semResultadoTitulo}>Nenhuma disciplina encontrada</Text>
+            <Text style={styles.semResultadoTexto}>Tente outro termo ou limpe os filtros.</Text>
+            <TouchableOpacity style={styles.limparBtn} onPress={() => { setFiltro('todas'); setBusca(''); }}>
+              <Text style={styles.limparBtnText}>Limpar filtros</Text>
             </TouchableOpacity>
-          </View>
-        </View>
-        
+          </FadeInView>
+        )}
+
         {semestres.map((semestre) => (
-          <SemestreSection key={semestre} semestre={semestre} />
+          <SemestreSection key={semestre} semestre={semestre} filtro={filtro} busca={busca} />
         ))}
       </ScrollView>
 
       {/* --- MODAL DO SIMULADOR --- */}
-      <Modal visible={modalPlanejamentoVisible} animationType="slide" transparent={true}>
+      <AppModal visible={modalPlanejamentoVisible} animationType="slide" transparent={true}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, isDesktop && styles.modalContentDesktop]}>
             
@@ -275,7 +280,7 @@ export function HomeScreen() {
 
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </SafeAreaView>
   );
 }
@@ -288,15 +293,16 @@ const styles = StyleSheet.create({
   textFlex: { flex: 1, paddingRight: 8 }, 
   
   // --- HEADER DE AÇÕES ---
-  actionContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 20, width: '100%', paddingHorizontal: 8 },
-  actionContainerMobile: { flexDirection: 'column', justifyContent: 'center', gap: 16 },
-  spacerLeft: { flex: 1, minWidth: 150 },
-  centerLegenda: { flex: 2, alignItems: 'center', justifyContent: 'center' },
-  rightAction: { flex: 1, alignItems: 'flex-end', minWidth: 150 },
-  rightActionMobile: { alignItems: 'center', width: '100%' },
+  actionContainer: { flexDirection: 'row', alignItems: 'flex-start', gap: 16, marginBottom: 24, width: '100%', paddingHorizontal: 6 },
+  actionContainerMobile: { flexDirection: 'column', alignItems: 'stretch', gap: 16 },
+  semResultado: { alignItems: 'center', paddingVertical: 48, gap: 8 },
+  semResultadoTitulo: { color: colors.text, fontSize: 16, fontWeight: '700', marginTop: 8 },
+  semResultadoTexto: { color: colors.textMuted, fontSize: 14 },
+  limparBtn: { marginTop: 12, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  limparBtnText: { color: colors.disponivel, fontWeight: '600' },
   
   // --- BOTÃO MONTAR SEMESTRE ---
-  inlinePlanButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.disponivel, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, gap: 8, elevation: 3, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 2, width: Platform.OS === 'web' ? 'auto' : '100%' },
+  inlinePlanButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.disponivel, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, gap: 8, elevation: 3, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 2, height: 44 },
   inlinePlanButtonText: { color: '#FFF', fontSize: 14, fontWeight: 'bold' },
   inlineBadge: { backgroundColor: '#EF4444', borderRadius: 12, minWidth: 24, height: 24, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, marginLeft: 4 },
   inlineBadgeText: { color: '#FFF', fontSize: 12, fontWeight: 'bold' },

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
+import { ScalePressable, usePopOnChange, webTransition } from './animations';
 import { CheckSquare, PlaySquare, Square, Lock, GitBranch, ClipboardList, BookOpen } from 'lucide-react-native';
 import { Disciplina } from '../types';
 import { colors } from '../theme/colors';
@@ -16,6 +17,8 @@ export function DisciplinaCard({ disciplina }: Props) {
   const { toggleDisciplina, disciplinas, avaliacoes } = useDisciplinas();
   const [aproveitamentoVisible, setAproveitamentoVisible] = useState(false);
   const { id, nome, status, preRequisitos, notaFinal, reprovacoes, cargaHoraria } = disciplina;
+  const cardPop = usePopOnChange(status, 1.025);
+  const iconPop = usePopOnChange(status, 1.35);
 
 
 
@@ -87,16 +90,16 @@ export function DisciplinaCard({ disciplina }: Props) {
 
   return (
     <>
-      <Pressable
+      <ScalePressable
         onPress={() => toggleDisciplina(id)}
-        style={({ pressed }) => [
-          styles.card, 
-          getCardStyle(),
-          pressed && { opacity: 0.7 }
-        ]}
+        pressedScale={0.97}
+        extraScale={cardPop}
+        style={[styles.card, getCardStyle(), webTransition()]}
       >
         <View style={styles.header}>
-        <StatusIcon size={22} color={getIconColor()} />
+        <Animated.View style={{ transform: [{ scale: iconPop }] }}>
+          <StatusIcon size={22} color={getIconColor()} />
+        </Animated.View>
         <Text 
           style={[
             styles.nome,
@@ -149,7 +152,7 @@ export function DisciplinaCard({ disciplina }: Props) {
           </View>
         )}
       </View>
-      </Pressable>
+      </ScalePressable>
 
 
 

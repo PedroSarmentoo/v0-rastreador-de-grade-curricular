@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity, Modal, Platform, Alert } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-native';
+import { AppModal, FadeInView, ScalePressable, webTransition } from '../components/animations';
+import { useFeedback } from '../components/feedback';
+import { MEDIA_ATUAL, MEDIA_ANTIGA, PERIODO_INICIO_MEDIA_ATUAL, notaNecessariaNaFinal } from '../utils/regrasAprovacao';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { User, Calculator, X, ChevronDown, BookOpen, Check, RotateCcw, PlusCircle } from 'lucide-react-native'; 
 import { colors } from '../theme/colors';
@@ -12,6 +15,7 @@ interface SettingsScreenProps {
 
 export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
   const { nomeCurso, setNomeCurso, resetarGrade } = useDisciplinas();
+  const { notify, confirm } = useFeedback();
 
   const [modalVisible, setModalVisible] = useState(false);
   const [tpsl, setTpsl] = useState('');
@@ -41,18 +45,14 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
     if (cursoTemporario !== nomeCurso) {
       setNomeCurso(cursoTemporario);
       if (onNavigateToGrade) onNavigateToGrade();
-      if (Platform.OS === 'web') {
-        window.alert(`Sucesso! Sua grade foi alterada para ${cursoTemporario}.`);
-      }
+      notify({ type: 'success', message: `Sua grade foi alterada para ${cursoTemporario}.` });
     }
     setModalCursosVisible(false);
   };
 
   const confirmarNovoCursoPersonalizado = () => {
     if (nomeNovoCurso.trim().length < 3) {
-      Platform.OS === 'web' 
-        ? window.alert("O nome do curso deve ter pelo menos 3 letras.")
-        : Alert.alert("Nome Inválido", "O nome do curso deve ter pelo menos 3 letras.");
+      notify({ type: 'error', title: 'Nome inválido', message: 'O nome do curso deve ter pelo menos 3 letras.' });
       return;
     }
 
@@ -62,27 +62,27 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
     
     // Rola a tela para baixo até a área de importação se possível, 
     // ou apenas exibe um aviso orientando o usuário.
-    if (Platform.OS === 'web') {
-      window.alert(`Curso '${nomeNovoCurso}' criado! Agora role para baixo e use o botão 'Importar Grade' para adicionar suas matérias.`);
-    } else {
-      Alert.alert("Curso Criado!", `Agora use a área de Opções da Grade Curricular para importar as matérias de ${nomeNovoCurso}.`);
-    }
+    notify({
+      type: 'success',
+      title: `Curso "${nomeNovoCurso.trim()}" criado!`,
+      message: "Agora use 'Importar Grade' em Opções da Grade Curricular para adicionar suas matérias.",
+      duration: 6000,
+    });
   };
 
   const confirmarReiniciar = () => {
     resetarGrade();
     if (onNavigateToGrade) onNavigateToGrade();
-    if (Platform.OS === 'web') {
-      window.alert('Grade reiniciada com sucesso!');
-    }
+    notify({ type: 'success', message: 'Grade reiniciada com sucesso!' });
   };
 
   const handleTpslChange = (text: string) => {
     const formattedText = text.replace(',', '.');
     if (formattedText === '') { setTpsl(''); return; }
     const numericValue = parseFloat(formattedText);
-    if (!isNaN(numericValue) && numericValue > 60) {
-      setTpsl('60');
+    // Acima da média já está aprovado; não precisa digitar mais que isso
+    if (!isNaN(numericValue) && numericValue > MEDIA_ATUAL) {
+      setTpsl(String(MEDIA_ATUAL));
     } else {
       setTpsl(formattedText);
     }
@@ -90,8 +90,9 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
 
   const notaTPSL = parseFloat(tpsl);
   const isValida = !isNaN(notaTPSL);
-  const atingiuMedia = isValida && notaTPSL >= 60;
-  const notaNecessaria = isValida && notaTPSL < 60 ? (180 - notaTPSL) / 2 : null;
+  // A calculadora é para o semestre em curso, então usa a média vigente
+  const notaNecessaria = isValida ? notaNecessariaNaFinal(notaTPSL) : null;
+  const atingiuMedia = isValida && notaNecessaria === null;
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -144,25 +145,19 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
 
           <TouchableOpacity 
             style={styles.resetButton}
-            onPress={() => {
-              if (Platform.OS === 'web') {
-                const confirma = window.confirm(`Tem certeza que deseja apagar seu progresso e reiniciar a grade de ${nomeCurso}?`);
-                if (confirma) confirmarReiniciar();
-              } else {
-                Alert.alert(
-                  "Reiniciar Grade",
-                  `Tem certeza que deseja apagar seu progresso e reiniciar a grade de ${nomeCurso}?`,
-                  [
-                    { text: "Cancelar", style: "cancel" },
-                    { text: "Reiniciar", style: "destructive", onPress: confirmarReiniciar }
-                  ]
-                );
-              }
+            onPress={async () => {
+              const ok = await confirm({
+                title: 'Reiniciar grade curricular?',
+                message: `Todo o seu progresso em ${nomeCurso} será apagado. Essa ação não pode ser desfeita.`,
+                confirmLabel: 'Reiniciar',
+                destructive: true,
+              });
+              if (ok) confirmarReiniciar();
             }}
             activeOpacity={0.7}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <RotateCcw size={18} color={colors.bloqueada} />
+              <RotateCcw size={18} color={colors.error} />
               <Text style={styles.resetButtonText}>Reiniciar Grade Curricular</Text>
             </View>
           </TouchableOpacity>
@@ -178,7 +173,7 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
       </ScrollView>
 
       {/* --- MODAL DA CALCULADORA --- */}
-      <Modal animationType="slide" transparent={true} visible={modalVisible}>
+      <AppModal animationType="slide" transparent={true} visible={modalVisible}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
@@ -196,6 +191,10 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
               placeholderTextColor={colors.textMuted}
               keyboardType="numeric"
             />
+            <Text style={styles.helpText}>
+              Média para aprovação: {MEDIA_ATUAL} (desde {PERIODO_INICIO_MEDIA_ATUAL}; antes era {MEDIA_ANTIGA}).
+              {'\n'}Média final = (parcial + 2 × prova final) ÷ 3.
+            </Text>
             {atingiuMedia && (
               <View style={styles.resultContainer}>
                 <Text style={[styles.resultText, { color: colors.concluida, fontWeight: 'bold' }]}>
@@ -212,10 +211,10 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
             )}
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* --- MODAL SELEÇÃO DE CURSOS PRINCIPAL --- */}
-      <Modal animationType="slide" transparent={true} visible={modalCursosVisible}>
+      <AppModal animationType="slide" transparent={true} visible={modalCursosVisible}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { minHeight: 400 }]}>
             <View style={styles.modalHeader}>
@@ -269,10 +268,10 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
       {/* --- MODAL PARA DIGITAR O NOME DO NOVO CURSO --- */}
-      <Modal animationType="fade" transparent={true} visible={modalNovoCursoVisible}>
+      <AppModal animationType="fade" transparent={true} visible={modalNovoCursoVisible}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { minHeight: 250 }]}>
             <View style={styles.modalHeader}>
@@ -305,7 +304,7 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
     </SafeAreaView>
   );
@@ -338,7 +337,7 @@ const styles = StyleSheet.create({
   actionButton: { backgroundColor: colors.surface, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
   actionButtonText: { color: colors.text, fontSize: 16, fontWeight: '500' },
   resetButton: { backgroundColor: 'rgba(239, 68, 68, 0.08)', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.3)', alignItems: 'center', marginTop: 12 },
-  resetButtonText: { color: colors.bloqueada, fontSize: 15, fontWeight: '600' },
+  resetButtonText: { color: colors.error, fontSize: 15, fontWeight: '600' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderColor: colors.border },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },

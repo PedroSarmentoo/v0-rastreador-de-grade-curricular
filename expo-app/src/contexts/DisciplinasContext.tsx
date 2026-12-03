@@ -51,7 +51,7 @@ interface DisciplinasContextData {
   removeAvaliacao: (disciplinaId: string, avaliacaoId: string) => void;
   editAvaliacao: (disciplinaId: string, avaliacaoId: string, atualizacao: Partial<Omit<Avaliacao, 'id' | 'dataCriacao'>>) => void;
   obterNotaMedia: (disciplinaId: string) => string | null;
-  updateDisciplinaData: (id: string, data: Partial<Pick<Disciplina, 'notaFinal' | 'reprovacoes'>>) => void;
+  updateDisciplinaData: (id: string, data: Partial<Pick<Disciplina, 'notaFinal' | 'periodoAprovacao' | 'reprovacoes'>>) => void;
 }
 
 const DisciplinasContext = createContext<DisciplinasContextData | undefined>(undefined);
@@ -476,7 +476,7 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const updateDisciplinaData = useCallback((id: string, data: Partial<Pick<Disciplina, 'notaFinal' | 'reprovacoes'>>) => {
+  const updateDisciplinaData = useCallback((id: string, data: Partial<Pick<Disciplina, 'notaFinal' | 'periodoAprovacao' | 'reprovacoes'>>) => {
     setDisciplinas((prev) => {
       const novaLista = prev.map((d) => 
         d.id === id ? { ...d, ...data } : d

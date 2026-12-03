@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, Switch, TouchableOpacity, ScrollView, Alert, Platform, Linking, Modal } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Switch, TouchableOpacity, ScrollView, Platform, Linking } from 'react-native';
+import { AppModal, AnimatedProgressBar, FadeInView, webTransition } from '../components/animations';
+import { useFeedback } from '../components/feedback';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Files, ChevronDown, CheckCircle, Paperclip, FileText, Trash2, X, Edit2, Plus, Save, Search } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
@@ -11,6 +13,7 @@ import { accRules, AccRule } from '../data/accs';
 
 export function AtividadesScreen() {
   const { atividades, setAtividades } = useDisciplinas();
+  const { notify } = useFeedback();
 
   // Modal para escolher a regra de ACC
   const [modalVisible, setModalVisible] = useState(false);
@@ -56,7 +59,7 @@ export function AtividadesScreen() {
       }
     } catch (err) {
       console.error(err);
-      Alert.alert('Erro', 'Tente novamente.');
+      notify({ type: 'error', message: 'Tente novamente.' });
     }
   };
 
@@ -104,12 +107,15 @@ export function AtividadesScreen() {
 
   const handleAddAcc = () => {
     if (!regraAccSelecionada || !novaAccQuantidade || !novaAccTitulo) {
-      Alert.alert('Erro', 'Por favor, selecione o tipo de ACC, preencha o nome do certificado e a quantidade/horas.');
+      notify({ type: 'error', message: 'Por favor, selecione o tipo de ACC, preencha o nome do certificado e a quantidade/horas.' });
       return;
     }
     const qtdDigitada = parseFloat(novaAccQuantidade.replace(',', '.')) || 0;
     
-    if (qtdDigitada <= 0) return;
+    if (qtdDigitada <= 0) {
+      notify({ type: 'error', message: 'Informe um valor maior que zero.' });
+      return;
+    }
 
     let horasCalculadas = qtdDigitada * regraAccSelecionada.multiplicador;
     
@@ -118,14 +124,14 @@ export function AtividadesScreen() {
       .reduce((soma, item) => soma + item.horas, 0);
       
     if (horasJaLancadasNestaRegra >= regraAccSelecionada.ch_maxima) {
-      Alert.alert('Aviso', `Você já atingiu a carga horária máxima (${regraAccSelecionada.ch_maxima} horas) permitida para esta modalidade.`);
+      notify({ type: 'warning', message: `Você já atingiu a carga horária máxima (${regraAccSelecionada.ch_maxima} horas) permitida para esta modalidade.` });
       return;
     }
     
     if (horasJaLancadasNestaRegra + horasCalculadas > regraAccSelecionada.ch_maxima) {
       const margemDisponivel = regraAccSelecionada.ch_maxima - horasJaLancadasNestaRegra;
       horasCalculadas = margemDisponivel;
-      Alert.alert('Informação', `Foram computadas apenas ${margemDisponivel} horas para respeitar o limite máximo da modalidade de ${regraAccSelecionada.ch_maxima} horas.`);
+      notify({ type: 'info', message: `Foram computadas apenas ${margemDisponivel} horas para respeitar o limite máximo da modalidade de ${regraAccSelecionada.ch_maxima} horas.` });
     }
 
     const nova: AtividadeItem = {
@@ -146,6 +152,7 @@ export function AtividadesScreen() {
     } else {
       setAtividades(prev => ({ ...prev, listaAcc: [...(prev.listaAcc || []), nova] }));
     }
+    notify({ type: 'success', message: editandoAccId ? 'ACC atualizada.' : `ACC cadastrada: +${nova.horas}h` });
     
     cancelarEdicaoAcc();
   };
@@ -159,11 +166,14 @@ export function AtividadesScreen() {
 
   const handleAddAiex = () => {
     if (!novaAiexTitulo || !novaAiexHoras) {
-      Alert.alert('Erro', 'Por favor, preencha o título e as horas.');
+      notify({ type: 'error', message: 'Por favor, preencha o título e as horas.' });
       return;
     }
     const hrs = parseInt(novaAiexHoras) || 0;
-    if (hrs <= 0) return;
+    if (hrs <= 0) {
+      notify({ type: 'error', message: 'Informe um valor de horas maior que zero.' });
+      return;
+    }
 
     const nova: AtividadeItem = {
       id: editandoAiexId ? editandoAiexId : (Date.now() + 1).toString(),
@@ -181,21 +191,37 @@ export function AtividadesScreen() {
     } else {
       setAtividades(prev => ({ ...prev, listaAiex: [...(prev.listaAiex || []), nova] }));
     }
+    notify({ type: 'success', message: editandoAiexId ? 'AIEX atualizada.' : `AIEX cadastrada: +${nova.horas}h` });
     
     cancelarEdicaoAiex();
   };
 
-  const handleDeleteAcc = (id: string) => {
-    setAtividades(prev => ({ ...prev, listaAcc: (prev.listaAcc || []).filter(a => a.id !== id) }));
+  // Exclusão com opção de desfazer (restaura o item na mesma posição)
+  const handleDelete = (lista: 'listaAcc' | 'listaAiex', id: string) => {
+    const atual = atividades[lista] || [];
+    const index = atual.findIndex(a => a.id === id);
+    const removido = atual[index];
+    if (!removido) return;
+    setAtividades(prev => ({ ...prev, [lista]: (prev[lista] || []).filter(a => a.id !== id) }));
+    notify({
+      type: 'info',
+      message: `"${removido.titulo}" foi removida.`,
+      action: {
+        label: 'Desfazer',
+        onPress: () => setAtividades(prev => {
+          const copia = [...(prev[lista] || [])];
+          copia.splice(Math.min(index, copia.length), 0, removido);
+          return { ...prev, [lista]: copia };
+        }),
+      },
+    });
   };
-
-  const handleDeleteAiex = (id: string) => {
-    setAtividades(prev => ({ ...prev, listaAiex: (prev.listaAiex || []).filter(a => a.id !== id) }));
-  };
+  const handleDeleteAcc = (id: string) => handleDelete('listaAcc', id);
+  const handleDeleteAiex = (id: string) => handleDelete('listaAiex', id);
 
   const handleOpenDocument = async (uri: string | undefined) => {
     if (!uri) {
-      Alert.alert('Erro', 'Documento não encontrado.');
+      notify({ type: 'error', message: 'Documento não encontrado.' });
       return;
     }
     try {
@@ -211,17 +237,17 @@ export function AtividadesScreen() {
         if (supported) {
           await Linking.openURL(uri);
         } else {
-          Alert.alert('Aviso', 'O sistema não suporta abrir este arquivo diretamente.');
+          notify({ type: 'warning', message: 'O sistema não suporta abrir este arquivo diretamente.' });
         }
       }
     } catch (error) {
       console.error(error);
-      Alert.alert('Erro', 'Não foi possível acessar o documento.');
+      notify({ type: 'error', message: 'Não foi possível acessar o documento.' });
     }
   };
 
   const renderItem = (item: AtividadeItem, onEdit: () => void, onRemover: () => void) => (
-    <View key={item.id} style={styles.atividadeItemCard}>
+    <FadeInView key={item.id} style={styles.atividadeItemCard} offsetY={8} duration={300}>
       <View style={styles.atividadeItemInfo}>
         <Text style={styles.atividadeItemTitulo}>{item.titulo}</Text>
         <View style={styles.atividadeSubInfo}>
@@ -245,7 +271,7 @@ export function AtividadesScreen() {
           <Trash2 size={20} color={'#ff4444'} />
         </TouchableOpacity>
       </View>
-    </View>
+    </FadeInView>
   );
 
   return (
@@ -264,9 +290,14 @@ export function AtividadesScreen() {
             <Text style={styles.sectionProgress}>{horasTotaisAcc}/200h</Text>
           </View>
           
-          <View style={styles.progressContainer}>
-            <View style={[styles.progressFill, { width: `${Math.min((horasTotaisAcc / 200) * 100, 100)}%` }]} />
-          </View>
+          <AnimatedProgressBar
+            progress={(horasTotaisAcc / 200) * 100}
+            color={colors.cursando}
+            trackColor={colors.background}
+            height={8}
+            delay={150}
+            style={{ marginBottom: 16 }}
+          />
 
           <View style={[styles.formCard, editandoAccId && { borderColor: colors.cursando }]}>
             <TouchableOpacity 
@@ -292,7 +323,7 @@ export function AtividadesScreen() {
             
             <View style={styles.rowForm}>
               <TextInput 
-                style={[styles.input, { flex: 1, marginBottom: 0 }]} 
+                style={[styles.input, { flex: 1, minWidth: 0, marginBottom: 0 }]} 
                 placeholder={regraAccSelecionada?.unidadeEntrada === 'quantidade' ? 'Quantidade (Ex: 2)' : 'Horas (Ex: 20)'} 
                 placeholderTextColor={colors.textMuted}
                 keyboardType="numeric"
@@ -362,7 +393,7 @@ export function AtividadesScreen() {
             {(!atividades.listaAcc || atividades.listaAcc.length === 0) && !searchQueryAcc && (
               <Text style={styles.emptyText}>Nenhuma ACC lançada até o momento.</Text>
             )}
-            {searchQueryAcc && accFiltradas.length === 0 && atividades.listaAcc?.length > 0 && (
+            {!!searchQueryAcc && accFiltradas.length === 0 && atividades.listaAcc?.length > 0 && (
               <Text style={styles.emptyText}>Nenhuma ACC encontrada com "{searchQueryAcc}".</Text>
             )}
             {accFiltradas.map(a => renderItem(
@@ -390,9 +421,13 @@ export function AtividadesScreen() {
               <View style={styles.sectionHeader}>
                  <Text style={styles.sectionProgress}>{horasTotaisAiex}/400h</Text>
               </View>
-              <View style={styles.progressContainer}>
-                <View style={[styles.progressFill, { backgroundColor: colors.disponivel, width: `${Math.min((horasTotaisAiex / 400) * 100, 100)}%` }]} />
-              </View>
+              <AnimatedProgressBar
+                progress={(horasTotaisAiex / 400) * 100}
+                color={colors.disponivel}
+                trackColor={colors.background}
+                height={8}
+                style={{ marginBottom: 16 }}
+              />
 
               <View style={[styles.formCard, editandoAiexId && { borderColor: colors.cursando }]}>
                 <TextInput 
@@ -404,7 +439,7 @@ export function AtividadesScreen() {
                 />
                 <View style={styles.rowForm}>
                   <TextInput 
-                    style={[styles.input, { flex: 1, marginBottom: 0 }]} 
+                    style={[styles.input, { flex: 1, minWidth: 0, marginBottom: 0 }]} 
                     placeholder="Horas (Ex: 80)" 
                     placeholderTextColor={colors.textMuted}
                     keyboardType="numeric"
@@ -468,7 +503,7 @@ export function AtividadesScreen() {
                 {(!atividades.listaAiex || atividades.listaAiex.length === 0) && !searchQueryAiex && (
                   <Text style={styles.emptyText}>Nenhuma AIEX lançada até o momento.</Text>
                 )}
-                {searchQueryAiex && aiexFiltradas.length === 0 && atividades.listaAiex?.length > 0 && (
+                {!!searchQueryAiex && aiexFiltradas.length === 0 && atividades.listaAiex?.length > 0 && (
                   <Text style={styles.emptyText}>Nenhuma AIEX encontrada com "{searchQueryAiex}".</Text>
                 )}
                 {aiexFiltradas.map(a => renderItem(
@@ -485,7 +520,7 @@ export function AtividadesScreen() {
 
       </ScrollView>
 
-      <Modal
+      <AppModal
         visible={modalVisible}
         animationType="slide"
         transparent={true}
@@ -515,7 +550,7 @@ export function AtividadesScreen() {
                         setRegraAccSelecionada(rule);
                         setModalVisible(false);
                       } else {
-                        Alert.alert('Limite Atingido', `Você já alcançou as ${rule.ch_maxima}h permitidas para esta modalidade.`);
+                        notify({ type: 'warning', message: `Você já alcançou as ${rule.ch_maxima}h permitidas para esta modalidade.` });
                       }
                     }}
                   >
@@ -538,7 +573,7 @@ export function AtividadesScreen() {
             </ScrollView>
           </View>
         </View>
-      </Modal>
+      </AppModal>
 
     </SafeAreaView>
   );
@@ -548,7 +583,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   container: { padding: 16, paddingBottom: 60 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }, 
-  title: { fontSize: 22, fontWeight: '700', color: colors.text },
+  title: { fontSize: 22, fontWeight: '700', color: colors.text, flexShrink: 1 },
   
   // --- ESTILOS DA BARRA DE BUSCA ---
   searchContainer: {
@@ -579,8 +614,6 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   sectionProgress: { fontSize: 14, color: colors.textMuted, fontWeight: '600' },
-  progressContainer: { height: 8, backgroundColor: colors.background, borderRadius: 4, marginBottom: 16 },
-  progressFill: { height: '100%', backgroundColor: colors.cursando, borderRadius: 4 },
   formCard: { backgroundColor: colors.surfaceLight, padding: 12, borderRadius: 12, marginBottom: 16, borderWidth: 1, borderColor: colors.border },
   input: { backgroundColor: colors.background, color: colors.text, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, borderWidth: 1, borderColor: colors.border, marginBottom: 8 },
   

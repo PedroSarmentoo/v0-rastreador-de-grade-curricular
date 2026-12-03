@@ -1,7 +1,9 @@
 import React, { useMemo } from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { AppModal } from '../animations';
 import { X, BarChart2, Award, AlertTriangle, TrendingUp, TrendingDown, Frown, CheckCircle, PieChart, Activity } from 'lucide-react-native';
 import { BarChart, ProgressChart } from 'react-native-chart-kit';
+import { MEDIA_ATUAL } from '../../utils/regrasAprovacao';
 import { colors } from '../../theme/colors';
 import { useDisciplinas } from '../../contexts/DisciplinasContext';
 
@@ -23,8 +25,8 @@ export function DashboardEstatisticasModal({ visible, onClose }: Props) {
     let reprovAmbos = 0;
     
     // Ranges for Histogram
-    let range0to49 = 0;
-    let range50to69 = 0;
+    let rangeReprovado = 0; // abaixo da média atual
+    let rangeMedia = 0;     // da média atual até 69
     let range70to89 = 0;
     let range90to100 = 0;
 
@@ -37,8 +39,8 @@ export function DashboardEstatisticasModal({ visible, onClose }: Props) {
         notasList.push({ nome: d.nome, nota: d.notaFinal });
         notaSum += d.notaFinal;
         
-        if (d.notaFinal < 50) range0to49++;
-        else if (d.notaFinal < 70) range50to69++;
+        if (d.notaFinal < MEDIA_ATUAL) rangeReprovado++;
+        else if (d.notaFinal < 70) rangeMedia++;
         else if (d.notaFinal < 90) range70to89++;
         else range90to100++;
       }
@@ -76,7 +78,7 @@ export function DashboardEstatisticasModal({ visible, onClose }: Props) {
       countConcluidas,
       taxaSucesso,
       tentativasTotais,
-      histograma: [range0to49, range50to69, range70to89, range90to100]
+      histograma: [rangeReprovado, rangeMedia, range70to89, range90to100]
     };
   }, [disciplinas]);
 
@@ -94,7 +96,7 @@ export function DashboardEstatisticasModal({ visible, onClose }: Props) {
   };
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       animationType="slide"
       transparent={true}
@@ -120,8 +122,8 @@ export function DashboardEstatisticasModal({ visible, onClose }: Props) {
             <View style={styles.crCard}>
               <Text style={styles.crLabel}>Coeficiente de Rendimento (CR)</Text>
               <View style={styles.crValueContainer}>
-                <Award size={32} color={parseFloat(stats.mediaGeral) >= 70 ? colors.concluida : parseFloat(stats.mediaGeral) > 0 ? colors.cursando : colors.textMuted} style={{marginRight: 8}} />
-                <Text style={[ styles.crValue, { color: parseFloat(stats.mediaGeral) >= 70 ? colors.concluida : parseFloat(stats.mediaGeral) > 0 ? colors.cursando : colors.textMuted } ]}>
+                <Award size={32} color={parseFloat(stats.mediaGeral) >= MEDIA_ATUAL ? colors.concluida : parseFloat(stats.mediaGeral) > 0 ? colors.cursando : colors.textMuted} style={{marginRight: 8}} />
+                <Text style={[ styles.crValue, { color: parseFloat(stats.mediaGeral) >= MEDIA_ATUAL ? colors.concluida : parseFloat(stats.mediaGeral) > 0 ? colors.cursando : colors.textMuted } ]}>
                   {stats.mediaGeral}
                 </Text>
               </View>
@@ -177,7 +179,7 @@ export function DashboardEstatisticasModal({ visible, onClose }: Props) {
                 <View style={styles.barChartWrapper}>
                   <BarChart
                     data={{
-                      labels: ["0-49", "50-69", "70-89", "90-100"],
+                      labels: [`0-${MEDIA_ATUAL - 1}`, `${MEDIA_ATUAL}-69`, "70-89", "90-100"],
                       datasets: [{ data: stats.histograma }]
                     }}
                     width={screenWidth - 80}
@@ -269,7 +271,7 @@ export function DashboardEstatisticasModal({ visible, onClose }: Props) {
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { GraduationCap, Book, CheckCircle, PlayCircle, Calendar, Unlock, Lock, Eye, EyeOff } from 'lucide-react-native';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
+import { FadeInView, AnimatedProgressBar, AnimatedCounter } from './animations';
 
 export function EstatisticasHeader() {
   const { 
@@ -20,7 +21,7 @@ export function EstatisticasHeader() {
   const [mostrarFormatura, setMostrarFormatura] = useState(true);
 
   return (
-    <View style={styles.container}>
+    <FadeInView style={styles.container} offsetY={10}>
       <View style={styles.titleSection}>
         <GraduationCap size={28} color={colors.disponivel} />
         <Text style={styles.title}>Grade Curricular</Text>
@@ -29,38 +30,38 @@ export function EstatisticasHeader() {
       <Text style={styles.subtitle}>{nomeCurso}</Text>
       
       <View style={styles.progressContainer}>
-        <View style={styles.progressBar}>
-          <View 
-            style={[
-              styles.progressFill, 
-              { width: `${progressoPercentual}%` }
-            ]} 
-          />
-        </View>
-        <Text style={styles.progressText}>{progressoPercentual}% concluído</Text>
+        <AnimatedProgressBar
+          progress={progressoPercentual}
+          color={colors.concluida}
+          trackColor={colors.surfaceLight}
+          height={8}
+          delay={150}
+          style={{ marginBottom: 8 }}
+        />
+        <AnimatedCounter value={progressoPercentual} suffix="% concluído" delay={150} duration={900} style={styles.progressText} />
       </View>
 
       <View style={styles.statsGrid}>
-        <View style={styles.statCard}>
+        <FadeInView delay={120} offsetY={8} scaleFrom={0.94} style={styles.statCard}>
           <Book size={20} color={colors.disponivel} />
-          <Text style={styles.statValue}>{totalDisciplinas}</Text>
+          <AnimatedCounter value={totalDisciplinas} delay={200} style={styles.statValue} />
           <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>Total de disciplinas</Text>
-        </View>
+        </FadeInView>
         
-        <View style={styles.statCard}>
+        <FadeInView delay={170} offsetY={8} scaleFrom={0.94} style={styles.statCard}>
           <CheckCircle size={20} color={colors.concluida} />
-          <Text style={styles.statValue}>{disciplinasConcluidas}</Text>
+          <AnimatedCounter value={disciplinasConcluidas} delay={200} style={styles.statValue} />
           <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>Concluídas</Text>
-        </View>
+        </FadeInView>
 
-        <View style={styles.statCard}>
+        <FadeInView delay={220} offsetY={8} scaleFrom={0.94} style={styles.statCard}>
           <PlayCircle size={20} color={colors.cursando} />
-          <Text style={styles.statValue}>{disciplinasCursando}</Text>
+          <AnimatedCounter value={disciplinasCursando} delay={200} style={styles.statValue} />
           <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>Cursando</Text>
-        </View>
+        </FadeInView>
         
         {/* --- CARD DA FORMATURA COM OLHO NO CANTO INFERIOR DIREITO --- */}
-        <View style={[styles.statCard, styles.formaturaCard]}>
+        <FadeInView delay={270} offsetY={8} scaleFrom={0.94} style={[styles.statCard, styles.formaturaCard]}>
           <Calendar size={20} color={colors.text} />
           <Text style={[styles.statValue, !mostrarFormatura && { letterSpacing: 2, fontSize: 16 }]}>
             {mostrarFormatura ? anoEstimadoFormatura : '••••'}
@@ -78,22 +79,22 @@ export function EstatisticasHeader() {
               <EyeOff size={12} color={colors.textMuted} />
             )}
           </TouchableOpacity>
-        </View>
+        </FadeInView>
         {/* ----------------------------------------------------------- */}
 
-        <View style={styles.statCard}>
+        <FadeInView delay={320} offsetY={8} scaleFrom={0.94} style={styles.statCard}>
           <Unlock size={20} color={colors.disponivel} />
-          <Text style={styles.statValue}>{disciplinasDisponiveis}</Text>
+          <AnimatedCounter value={disciplinasDisponiveis} delay={200} style={styles.statValue} />
           <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>Disponíveis</Text>
-        </View>
+        </FadeInView>
 
-        <View style={styles.statCard}>
+        <FadeInView delay={370} offsetY={8} scaleFrom={0.94} style={styles.statCard}>
           <Lock size={20} color={colors.textMuted} />
-          <Text style={styles.statValue}>{disciplinasBloqueadas}</Text>
+          <AnimatedCounter value={disciplinasBloqueadas} delay={200} style={styles.statValue} />
           <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>Não tem os pré-requisitos</Text>
-        </View>
+        </FadeInView>
       </View>
-    </View>
+    </FadeInView>
   );
 }
 

@@ -14,6 +14,7 @@ export interface Disciplina {
   preRequisitos: string[];
   status: StatusDisciplina;
   notaFinal?: number;
+  periodoAprovacao?: string; // ex: 2026.1 — define qual média de aprovação vale (ver utils/regrasAprovacao)
   reprovacoes?: Reprovacao[];
   cargaHoraria?: number;
 }

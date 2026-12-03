@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { feedback } from './feedback';
+import { ScalePressable, webTransition } from './animations';
 import { UploadCloud, Share, Download, RefreshCw, Info, BookOpen } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -30,6 +32,7 @@ const exportarArquivoXlsx = async (dados: any[], nomeArquivo: string, mensagemSu
       a.download = nomeArquivo;
       a.click();
       URL.revokeObjectURL(url);
+      feedback.notify({ type: 'success', message: mensagemSucesso });
     } else if (Platform.OS === 'android') {
       const base64 = XLSX.write(wb, { type: 'base64', bookType: 'xlsx' });
       const permissions = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
@@ -40,7 +43,7 @@ const exportarArquivoXlsx = async (dados: any[], nomeArquivo: string, mensagemSu
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
         );
         await FileSystem.writeAsStringAsync(fileUri, base64, { encoding: FileSystem.EncodingType.Base64 });
-        Alert.alert('Sucesso', mensagemSucesso);
+        feedback.notify({ type: 'success', message: mensagemSucesso });
       }
     } else {
       const base64 = XLSX.write(wb, { type: 'base64', bookType: 'xlsx' });
@@ -56,41 +59,26 @@ const exportarArquivoXlsx = async (dados: any[], nomeArquivo: string, mensagemSu
       }
     }
   } catch (error) {
-    if (Platform.OS === 'web') window.alert('Não foi possível exportar a grade.');
-    else Alert.alert('Erro', 'Não foi possível exportar a grade.');
+    feedback.notify({ type: 'error', message: 'Não foi possível exportar a grade.' });
   }
 };
 
 export function MenuGrade() {
   const { disciplinas, importarGrade, resetarGrade } = useDisciplinas();
 
-  const handleResetGrade = () => {
-    const executarReset = () => {
-      try {
-        resetarGrade();
-        if (Platform.OS === 'web') {
-          window.alert('Sua grade foi restaurada para Engenharia de Sistemas!');
-        } else {
-          Alert.alert('Sucesso', 'Sua grade foi restaurada para Engenharia de Sistemas!');
-        }
-      } catch (e: any) {
-        if (Platform.OS === 'web') window.alert('Erro ao resetar: ' + (e.message || ''));
-        else Alert.alert('Erro', 'Erro ao resetar: ' + (e.message || ''));
-      }
-    };
-
-    if (Platform.OS === 'web') {
-      const confirmou = window.confirm('Tem certeza que deseja restaurar a grade de Engenharia de Sistemas? Seu progresso e estrutura atual serão apagados.');
-      if (confirmou) executarReset();
-    } else {
-      Alert.alert(
-        'Restaurar Grade Padrão',
-        'Tem certeza que deseja restaurar a grade de Engenharia de Sistemas? Seu progresso e estrutura atual serão apagados.',
-        [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'Restaurar', style: 'destructive', onPress: executarReset }
-        ]
-      );
+  const handleResetGrade = async () => {
+    const ok = await feedback.confirm({
+      title: 'Restaurar grade padrão?',
+      message: 'A grade de Engenharia de Sistemas será restaurada. Seu progresso e a estrutura atual serão apagados.',
+      confirmLabel: 'Restaurar',
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      resetarGrade();
+      feedback.notify({ type: 'success', message: 'Sua grade foi restaurada para Engenharia de Sistemas.' });
+    } catch (e: any) {
+      feedback.notify({ type: 'error', message: 'Erro ao restaurar: ' + (e.message || '') });
     }
   };
 
@@ -161,35 +149,22 @@ export function MenuGrade() {
 
         const gradeParseada = parseWorkbook(wb);
         
-        const executarImportacao = () => {
-          try {
-            importarGrade(gradeParseada);
-            if (Platform.OS === 'web') window.alert('A nova grade foi importada com sucesso!');
-            else Alert.alert('Sucesso', 'A nova grade foi importada com sucesso!');
-          } catch (e: any) {
-            const msg = 'Grade com propriedades inválidas. ' + (e.message || '');
-            if (Platform.OS === 'web') window.alert(msg);
-            else Alert.alert('Erro', msg);
-          }
-        };
-
-        if (Platform.OS === 'web') {
-          if (window.confirm('Tem certeza que deseja substituir sua grade atual? Essa ação limpará seu progresso e mudará a base curricular.')) {
-            executarImportacao();
-          }
-        } else {
-          Alert.alert('Importar Grade', 'Tem certeza que deseja substituir sua grade atual?', [
-            { text: 'Cancelar', style: 'cancel' },
-            { text: 'Importar', style: 'destructive', onPress: executarImportacao }
-          ]);
+        const ok = await feedback.confirm({
+          title: 'Substituir grade atual?',
+          message: `Serão importadas ${gradeParseada.length} disciplinas. Isso limpa seu progresso e muda a base curricular.`,
+          confirmLabel: 'Importar',
+          destructive: true,
+        });
+        if (!ok) return;
+        try {
+          importarGrade(gradeParseada);
+          feedback.notify({ type: 'success', message: 'A nova grade foi importada com sucesso!' });
+        } catch (e: any) {
+          feedback.notify({ type: 'error', title: 'Grade inválida', message: e.message || 'Verifique as colunas da planilha.' });
         }
       }
     } catch (err: any) {
-      if (Platform.OS === 'web') {
-        window.alert('Falha ao processar o arquivo. ' + (err.message || ''));
-      } else {
-        Alert.alert('Erro no arquivo', 'Falha ao processar o arquivo. ' + (err.message || ''));
-      }
+      feedback.notify({ type: 'error', title: 'Falha ao processar o arquivo', message: err.message || 'Tente novamente.' });
     }
   };
 
@@ -197,25 +172,25 @@ export function MenuGrade() {
     <View style={styles.container}>
       <Text style={styles.title}>Opções da Grade Curricular</Text>
       <View style={styles.actions}>
-        <TouchableOpacity style={styles.buttonAction} onPress={handleImportGrade}>
+        <ScalePressable style={[styles.buttonAction, webTransition()]} onPress={handleImportGrade}>
           <UploadCloud size={20} color={colors.disponivel} />
           <Text style={styles.buttonText}>Importar Grade</Text>
-        </TouchableOpacity>
+        </ScalePressable>
         
-        <TouchableOpacity style={styles.buttonAction} onPress={handleExportGradeAtual}>
+        <ScalePressable style={[styles.buttonAction, webTransition()]} onPress={handleExportGradeAtual}>
           <Share size={20} color={colors.text} />
           <Text style={[styles.buttonText, { color: colors.text }]}>Exportar Atual</Text>
-        </TouchableOpacity>
+        </ScalePressable>
 
-        <TouchableOpacity style={styles.buttonAction} onPress={handleDownloadModelo}>
+        <ScalePressable style={[styles.buttonAction, webTransition()]} onPress={handleDownloadModelo}>
           <Download size={20} color={colors.textMuted} />
           <Text style={[styles.buttonText, { color: colors.textMuted }]}>Baixar Exemplo</Text>
-        </TouchableOpacity>
+        </ScalePressable>
         
-        <TouchableOpacity style={styles.buttonAction} onPress={handleResetGrade}>
-          <RefreshCw size={20} color={colors.bloqueada} />
-          <Text style={[styles.buttonText, { color: colors.bloqueada }]}>Restaurar Padrão</Text>
-        </TouchableOpacity>
+        <ScalePressable style={[styles.buttonAction, webTransition()]} onPress={handleResetGrade}>
+          <RefreshCw size={20} color={colors.error} />
+          <Text style={[styles.buttonText, { color: colors.error }]}>Restaurar Padrão</Text>
+        </ScalePressable>
 
       </View>
       <View style={styles.tutorialContainer}>
@@ -270,6 +245,7 @@ const styles = StyleSheet.create({
   },
   buttonAction: {
     flexGrow: 1,
+    flexBasis: '45%',
     minWidth: '45%',
     flexDirection: 'row',
     alignItems: 'center',
