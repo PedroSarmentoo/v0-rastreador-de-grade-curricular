@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
   limparBtnText: { color: colors.disponivel, fontWeight: '600' },
   
   // --- BOTÃO MONTAR SEMESTRE ---
-  inlinePlanButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.disponivel, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, gap: 8, elevation: 3, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 2, height: 44 },
+  inlinePlanButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.disponivel, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, gap: 8, boxShadow: '0px 2px 2px rgba(0, 0, 0, 0.2)', height: 44 },
   inlinePlanButtonText: { color: '#FFF', fontSize: 14, fontWeight: 'bold' },
   inlineBadge: { backgroundColor: '#EF4444', borderRadius: 12, minWidth: 24, height: 24, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, marginLeft: 4 },
   inlineBadgeText: { color: '#FFF', fontSize: 12, fontWeight: 'bold' },

@@ -8,6 +8,7 @@ import { disciplinasSI } from '../data/disciplinasSI';
 import { disciplinasCivil } from '../data/disciplinasCivil'; 
 import { disciplinasEletrica } from '../data/disciplinasEletrica';
 import { disciplinasMatematica } from '../data/disciplinasMatematica'; 
+import { limparAnexosOrfaos } from '../utils/anexos';
 
 const ACC_STORAGE_KEY = '@grade_curricular_acc_v2';
 const COURSE_NAME_KEY = '@grade_curricular_nome_curso';
@@ -52,6 +53,7 @@ interface DisciplinasContextData {
   editAvaliacao: (disciplinaId: string, avaliacaoId: string, atualizacao: Partial<Omit<Avaliacao, 'id' | 'dataCriacao'>>) => void;
   obterNotaMedia: (disciplinaId: string) => string | null;
   updateDisciplinaData: (id: string, data: Partial<Pick<Disciplina, 'notaFinal' | 'periodoAprovacao' | 'reprovacoes'>>) => void;
+  recarregarDados: () => Promise<void>;
 }
 
 const DisciplinasContext = createContext<DisciplinasContextData | undefined>(undefined);
@@ -116,17 +118,13 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
     return Array.from(mapa.values());
   }, []);
 
-  // CARREGAR DADOS
-  useEffect(() => {
-    async function carregarDados() {
+  // CARREGAR DADOS (também usado para recarregar após restaurar um backup)
+  const carregarDados = useCallback(async () => {
+      setIsLoading(true);
       try {
-        let cursoAtual = 'Engenharia de Sistemas';
         const nomeSalvo = await AsyncStorage.getItem(COURSE_NAME_KEY);
-        
-        if (nomeSalvo !== null) {
-          cursoAtual = nomeSalvo;
-          setNomeCursoState(cursoAtual);
-        }
+        const cursoAtual = nomeSalvo ?? 'Engenharia de Sistemas';
+        setNomeCursoState(cursoAtual);
 
         const storageKey = getStorageKeyPorCurso(cursoAtual);
         const jsonValue = await AsyncStorage.getItem(storageKey);
@@ -139,23 +137,28 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
         }
         
         const accValue = await AsyncStorage.getItem(ACC_STORAGE_KEY);
-        if (accValue !== null) {
-          setAtividades(JSON.parse(accValue));
-        }
+        const acc: AtividadesComplementares = accValue !== null
+          ? JSON.parse(accValue)
+          : { temAiex: false, listaAcc: [], listaAiex: [] };
+        setAtividades(acc);
+        // Apaga do armazenamento os PDFs de atividades que já foram excluídas
+        limparAnexosOrfaos(
+          [...(acc.listaAcc || []), ...(acc.listaAiex || [])].map(a => a.uriDocumento).filter(Boolean) as string[]
+        );
 
         const avaliacoesValue = await AsyncStorage.getItem(AVALIACOES_KEY);
-        if (avaliacoesValue !== null) {
-          setAvaliacoes(JSON.parse(avaliacoesValue));
-        }
+        setAvaliacoes(avaliacoesValue !== null ? JSON.parse(avaliacoesValue) : {});
 
       } catch (e) {
         console.error('Erro ao carregar dados:', e);
       } finally {
         setIsLoading(false);
       }
-    }
-    carregarDados();
   }, [atualizarTodasDisciplinas, getGradeBase]);
+
+  useEffect(() => {
+    carregarDados();
+  }, [carregarDados]);
 
   // SALVAR DADOS
   useEffect(() => {
@@ -533,7 +536,8 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
         obterNotaMedia,
         matricular,
         editAvaliacao,
-        updateDisciplinaData
+        updateDisciplinaData,
+        recarregarDados: carregarDados,
       }}
     >
       {children}

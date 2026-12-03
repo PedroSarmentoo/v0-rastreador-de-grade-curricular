@@ -19,6 +19,9 @@ export function EstatisticasHeader() {
 
   // Estado para controlar a visibilidade da formatura
   const [mostrarFormatura, setMostrarFormatura] = useState(true);
+  // anoEstimadoFormatura vem como "2032.2" (ano.semestre) ou um texto como "Formado!"
+  const matchFormatura = /^(\d{4})\.([12])$/.exec(anoEstimadoFormatura);
+  const formatura = matchFormatura ? { ano: matchFormatura[1], semestre: matchFormatura[2] } : null;
 
   return (
     <FadeInView style={styles.container} offsetY={10}>
@@ -64,9 +67,11 @@ export function EstatisticasHeader() {
         <FadeInView delay={270} offsetY={8} scaleFrom={0.94} style={[styles.statCard, styles.formaturaCard]}>
           <Calendar size={20} color={colors.text} />
           <Text style={[styles.statValue, !mostrarFormatura && { letterSpacing: 2, fontSize: 16 }]}>
-            {mostrarFormatura ? anoEstimadoFormatura : '••••'}
+            {mostrarFormatura ? (formatura ? formatura.ano : anoEstimadoFormatura) : '••••'}
           </Text>
-          <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>Formatura</Text>
+          <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>
+            {mostrarFormatura && formatura ? `Formatura · ${formatura.semestre}º sem.` : 'Formatura prevista'}
+          </Text>
           
           <TouchableOpacity 
             style={styles.eyeButtonFormatura}

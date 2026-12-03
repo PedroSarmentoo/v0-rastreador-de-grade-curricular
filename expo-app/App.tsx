@@ -1,8 +1,9 @@
 import 'react-native-url-polyfill/auto';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, View, Text, TouchableOpacity, Pressable, Animated, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, Pressable, Animated, useWindowDimensions, BackHandler } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FeedbackProvider } from './src/components/feedback';
 
 import { GraduationCap, FileText, Settings, Home, Menu, ArrowLeftRight } from 'lucide-react-native';
@@ -146,8 +147,67 @@ function BottomTabBar({ active, onChange, bottomInset }: { active: Tab; onChange
   );
 }
 
+// --- Navegação entre abas ---
+// Web: a aba fica na URL (#grade, #atividades...), então recarregar mantém a aba
+// e o botão "voltar" do navegador funciona.
+// Celular: a última aba é lembrada e o botão "voltar" do Android retorna à aba anterior.
+const SLUGS: Record<Tab, string> = {
+  dashboard: 'inicio',
+  grade: 'grade',
+  atividades: 'atividades',
+  equivalencias: 'equivalencias',
+  settings: 'configuracoes',
+};
+const ULTIMA_ABA_KEY = '@unigrade_ultima_aba';
+const isTab = (v: unknown): v is Tab => typeof v === 'string' && v in SLUGS;
+
+function abaDaUrl(): Tab | null {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  const slug = window.location.hash.replace(/^#\/?/, '');
+  const aba = (Object.keys(SLUGS) as Tab[]).find((t) => SLUGS[t] === slug);
+  return aba ?? null;
+}
+
+function useAbaAtiva(): [Tab, (t: Tab) => void] {
+  const [aba, setAba] = useState<Tab>(() => abaDaUrl() ?? 'dashboard');
+  const atual = useRef(aba);
+  const historico = useRef<Tab[]>([]); // usado no celular
+
+  useEffect(() => { atual.current = aba; }, [aba]);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      const onPop = () => setAba(abaDaUrl() ?? 'dashboard');
+      window.addEventListener('popstate', onPop);
+      return () => window.removeEventListener('popstate', onPop);
+    }
+    AsyncStorage.getItem(ULTIMA_ABA_KEY).then((v) => { if (isTab(v)) setAba(v); }).catch(() => {});
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      const anterior = historico.current.pop();
+      if (!anterior) return false; // sem histórico: comportamento padrão (sair do app)
+      setAba(anterior);
+      AsyncStorage.setItem(ULTIMA_ABA_KEY, anterior).catch(() => {});
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
+
+  const navegar = useCallback((nova: Tab) => {
+    if (nova === atual.current) return;
+    if (Platform.OS === 'web') {
+      window.history.pushState(null, '', `#${SLUGS[nova]}`);
+    } else {
+      historico.current.push(atual.current);
+      AsyncStorage.setItem(ULTIMA_ABA_KEY, nova).catch(() => {});
+    }
+    setAba(nova);
+  }, []);
+
+  return [aba, navegar];
+}
+
 function MainNavigator() {
-  const [activeTab, setActiveTab] = useState<Tab>('dashboard');
+  const [activeTab, setActiveTab] = useAbaAtiva();
   const [isCollapsed, setIsCollapsed] = useState(true);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();

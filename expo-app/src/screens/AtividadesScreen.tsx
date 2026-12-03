@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, Switch, TouchableOpacity, ScrollView, Platform, Linking } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Switch, TouchableOpacity, ScrollView } from 'react-native';
 import { AppModal, AnimatedProgressBar, FadeInView, webTransition } from '../components/animations';
 import { useFeedback } from '../components/feedback';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Files, ChevronDown, CheckCircle, Paperclip, FileText, Trash2, X, Edit2, Plus, Save, Search } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
-import * as Sharing from 'expo-sharing';
+import { salvarAnexo, abrirAnexo, AnexoPerdidoError } from '../utils/anexos';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { AtividadeItem } from '../types';
@@ -55,7 +55,8 @@ export function AtividadesScreen() {
       });
 
       if (!result.canceled && result.assets && result.assets.length > 0) {
-        setter({ name: result.assets[0].name, uri: result.assets[0].uri });
+        // Copia para um armazenamento permanente (o link original é temporário)
+        setter(await salvarAnexo(result.assets[0]));
       }
     } catch (err) {
       console.error(err);
@@ -225,24 +226,14 @@ export function AtividadesScreen() {
       return;
     }
     try {
-      if (Platform.OS === 'web') {
-        window.open(uri, '_blank');
-        return;
-      }
-      const isAvailable = await Sharing.isAvailableAsync();
-      if (isAvailable) {
-        await Sharing.shareAsync(uri);
-      } else {
-        const supported = await Linking.canOpenURL(uri);
-        if (supported) {
-          await Linking.openURL(uri);
-        } else {
-          notify({ type: 'warning', message: 'O sistema não suporta abrir este arquivo diretamente.' });
-        }
-      }
-    } catch (error) {
+      await abrirAnexo(uri);
+    } catch (error: any) {
       console.error(error);
-      notify({ type: 'error', message: 'Não foi possível acessar o documento.' });
+      notify({
+        type: error instanceof AnexoPerdidoError ? 'warning' : 'error',
+        title: error instanceof AnexoPerdidoError ? 'Anexo indisponível' : undefined,
+        message: error?.message || 'Não foi possível acessar o documento.',
+      });
     }
   };
 
@@ -668,15 +659,11 @@ fileBtn: {
     backgroundColor: colors.disponivel, 
     paddingVertical: 14,
     borderRadius: 12,
-    shadowColor: colors.disponivel,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 5, 
+    boxShadow: '0px 4px 6px rgba(59, 130, 246, 0.3)',
   },
   editBtnPrimary: {
     backgroundColor: colors.cursando, 
-    shadowColor: colors.cursando,
+    boxShadow: '0px 4px 6px rgba(245, 158, 11, 0.3)',
   },
   addBtnPrimaryText: {
     color: '#FFFFFF', 

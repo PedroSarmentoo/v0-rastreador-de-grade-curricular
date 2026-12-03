@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { User, Calculator, X, ChevronDown, BookOpen, Check, RotateCcw, PlusCircle } from 'lucide-react-native'; 
 import { colors } from '../theme/colors';
 import { MenuGrade } from '../components/MenuGrade';
+import { BackupCard } from '../components/BackupCard';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 
 interface SettingsScreenProps {
@@ -148,7 +149,7 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
             onPress={async () => {
               const ok = await confirm({
                 title: 'Reiniciar grade curricular?',
-                message: `Todo o seu progresso em ${nomeCurso} será apagado. Essa ação não pode ser desfeita.`,
+                message: `Todo o seu progresso em ${nomeCurso} será apagado. Se quiser poder voltar atrás, faça um backup antes.`,
                 confirmLabel: 'Reiniciar',
                 destructive: true,
               });
@@ -162,6 +163,9 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
             </View>
           </TouchableOpacity>
         </View>
+
+        {/* BACKUP COMPLETO DO PROGRESSO */}
+        <BackupCard />
 
         {/* COMPONENTE DE IMPORTAR/EXPORTAR */}
         <MenuGrade />
