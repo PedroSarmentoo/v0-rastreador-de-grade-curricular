@@ -83,7 +83,7 @@ export function BackupCard() {
 
       <View style={styles.actions}>
         <ScalePressable style={[styles.btn, styles.btnPrimary, webTransition()]} onPress={handleBackup} disabled={!!ocupado}>
-          {ocupado === 'backup' ? <ActivityIndicator size="small" color="#fff" /> : <Download size={18} color="#fff" />}
+          {ocupado === 'backup' ? <ActivityIndicator size="small" color={colors.onAccent} /> : <Download size={18} color={colors.onAccent} />}
           <Text style={styles.btnPrimaryText}>Fazer backup</Text>
         </ScalePressable>
         <ScalePressable style={[styles.btn, styles.btnSecondary, webTransition()]} onPress={handleRestaurar} disabled={!!ocupado}>
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   btnPrimary: { backgroundColor: colors.concluida },
-  btnPrimaryText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  btnPrimaryText: { color: colors.onAccent, fontWeight: '700', fontSize: 14 },
   btnSecondary: { backgroundColor: colors.surfaceLight, borderWidth: 1, borderColor: colors.border },
   btnSecondaryText: { color: colors.text, fontWeight: '600', fontSize: 14 },
 });

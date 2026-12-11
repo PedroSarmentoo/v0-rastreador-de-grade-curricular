@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, useWindowDimensions, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 // 1. Nova importação dos ícones do Lucide
 import { Undo2, CheckCheck, PlayCircle } from 'lucide-react-native';
 import { colors } from '../theme/colors';
@@ -7,6 +7,7 @@ import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { DisciplinaCard } from './DisciplinaCard';
 import { FadeInView, AnimatedProgressBar, webTransition } from './animations';
 import { FiltroStatus, combinaFiltro } from './FiltroGrade';
+import { useLayout } from '../theme/layout';
 
 interface Props {
   semestre: number;
@@ -15,8 +16,7 @@ interface Props {
 }
 
 export function SemestreSection({ semestre, filtro = 'todas', busca = '' }: Props) {
-  // Obtemos a largura atual da tela
-  const { width } = useWindowDimensions();
+  const { columns, isDesktop } = useLayout();
   const { getDisciplinasPorSemestre, toggleSemestre } = useDisciplinas();
   
   const disciplinas = getDisciplinasPorSemestre(semestre);
@@ -26,8 +26,6 @@ export function SemestreSection({ semestre, filtro = 'todas', busca = '' }: Prop
   const cursando = disciplinas.filter((d) => d.status === 'cursando').length;
   const todasCursando = cursando === total && total > 0;
 
-  // Definimos se é um ecrã "largo" (Web/Tablet) ou "estreito" (Telemóvel)
-  const isLargeScreen = width > 600;
   const filtrando = filtro !== 'todas' || busca.trim() !== '';
   const visiveis = filtrando ? disciplinas.filter((d) => combinaFiltro(d, filtro, busca.trim())) : disciplinas;
   if (visiveis.length === 0) return null;
@@ -39,7 +37,7 @@ export function SemestreSection({ semestre, filtro = 'todas', busca = '' }: Prop
       <View style={styles.header}>
         <Text style={styles.titulo}>{semestre}º Semestre</Text>
         
-        <View style={styles.headerAcoes}>
+        <View style={[styles.headerAcoes, isDesktop && styles.headerAcoesDesktop]}>
           <Text style={styles.contador}>
             {concluidas}/{total} concluídas
           </Text>
@@ -80,21 +78,15 @@ export function SemestreSection({ semestre, filtro = 'todas', busca = '' }: Prop
       />
       
       {/* O estilo da lista agora muda dinamicamente */}
-      <View style={[
-        styles.list, 
-        isLargeScreen ? styles.gridRow : styles.gridColumn
-      ]}>
+      <View style={[styles.list, columns > 1 ? styles.gridRow : styles.gridColumn]}>
         {visiveis.map((disciplina, index) => (
           <FadeInView
             key={disciplina.id}
             delay={baseDelay + Math.min(index * 45, 360)}
             offsetY={10}
             scaleFrom={0.97}
-            style={{ 
-              // Se for ecrã largo, cada card ocupa ~48% (para caberem 2). 
-              // Se for estreito, ocupa 100%.
-              width: isLargeScreen ? '48.5%' : '100%' 
-            }}
+            // N colunas com espaçamento fixo (gap de 12px), sem "buracos" na última linha
+            style={{ width: (columns > 1 ? `calc((100% - ${12 * (columns - 1)}px) / ${columns})` : '100%') as any }}
           >
             <DisciplinaCard disciplina={disciplina} />
           </FadeInView>
@@ -113,7 +105,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
-    paddingHorizontal: 6,
   },
   titulo: {
     fontSize: 18,
@@ -125,9 +116,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
 
+  headerAcoesDesktop: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 16,
+  },
   progresso: {
-    marginHorizontal: 6,
-    marginBottom: 12,
+    marginBottom: 16,
   },
   contador: {
     fontSize: 13,
@@ -165,7 +160,6 @@ const styles = StyleSheet.create({
   gridRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
   },
   gridColumn: {
     flexDirection: 'column',

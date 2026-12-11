@@ -78,10 +78,12 @@ interface ScalePressableProps extends Omit<PressableProps, 'style'> {
   style?: StyleProp<ViewStyle>;
   pressedScale?: number;
   extraScale?: Animated.Value; // ex.: escala de "pop" combinada com a do toque
+  hoverStyle?: StyleProp<ViewStyle>; // estilo extra quando o mouse está em cima (web)
   children?: React.ReactNode;
 }
 
-export function ScalePressable({ style, pressedScale = 0.97, extraScale, onPressIn, onPressOut, children, ...rest }: ScalePressableProps) {
+export function ScalePressable({ style, pressedScale = 0.97, extraScale, hoverStyle, onPressIn, onPressOut, children, ...rest }: ScalePressableProps) {
+  const [hovered, setHovered] = useState(false);
   const scale = useRef(new Animated.Value(1)).current;
   const combined = useRef(extraScale ? Animated.multiply(scale, extraScale) : scale).current;
 
@@ -91,9 +93,10 @@ export function ScalePressable({ style, pressedScale = 0.97, extraScale, onPress
   return (
     <AnimatedPressable
       {...rest}
+      {...({ onHoverIn: () => setHovered(true), onHoverOut: () => setHovered(false) } as any)}
       onPressIn={(e: any) => { springTo(pressedScale); onPressIn?.(e); }}
       onPressOut={(e: any) => { springTo(1); onPressOut?.(e); }}
-      style={[style, { transform: [{ scale: combined }] }]}
+      style={[style, hovered && hoverStyle, { transform: [{ scale: combined }] }]}
     >
       {children}
     </AnimatedPressable>

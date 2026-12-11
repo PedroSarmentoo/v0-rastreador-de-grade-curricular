@@ -5,6 +5,7 @@ import { useFeedback } from '../components/feedback';
 import { MEDIA_ATUAL, MEDIA_ANTIGA, PERIODO_INICIO_MEDIA_ATUAL, notaNecessariaNaFinal } from '../utils/regrasAprovacao';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { User, Calculator, X, ChevronDown, BookOpen, Check, RotateCcw, PlusCircle } from 'lucide-react-native'; 
+import { useLayout } from '../theme/layout';
 import { colors } from '../theme/colors';
 import { MenuGrade } from '../components/MenuGrade';
 import { BackupCard } from '../components/BackupCard';
@@ -15,6 +16,7 @@ interface SettingsScreenProps {
 }
 
 export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
+  const { isDesktop, pagePadding } = useLayout();
   const { nomeCurso, setNomeCurso, resetarGrade } = useDisciplinas();
   const { notify, confirm } = useFeedback();
 
@@ -99,8 +101,8 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView 
         style={styles.scrollView}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.content, { padding: pagePadding, paddingTop: isDesktop ? 28 : 16 }]}
+        showsVerticalScrollIndicator={isDesktop}
       >
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Configurações</Text>
@@ -334,13 +336,13 @@ const styles = StyleSheet.create({
   cursoOptionText: { color: colors.text, fontSize: 16 },
   modalFooter: { marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
   confirmButton: { backgroundColor: colors.disponivel, paddingVertical: 16, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: colors.disponivel },
-  confirmButtonText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
+  confirmButtonText: { color: colors.onAccent, fontSize: 16, fontWeight: 'bold' },
   aboutContainer: { marginTop: 32, alignItems: 'center', paddingTop: 24, borderTopWidth: 1, borderTopColor: colors.border },
   aboutTitle: { fontSize: 16, fontWeight: '600', color: colors.text, marginBottom: 8 },
   aboutText: { fontSize: 14, color: colors.textMuted },
   actionButton: { backgroundColor: colors.surface, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
   actionButtonText: { color: colors.text, fontSize: 16, fontWeight: '500' },
-  resetButton: { backgroundColor: 'rgba(239, 68, 68, 0.08)', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(239, 68, 68, 0.3)', alignItems: 'center', marginTop: 12 },
+  resetButton: { backgroundColor: 'rgba(255, 90, 110, 0.08)', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255, 90, 110, 0.3)', alignItems: 'center', marginTop: 12 },
   resetButtonText: { color: colors.error, fontSize: 15, fontWeight: '600' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderColor: colors.border },

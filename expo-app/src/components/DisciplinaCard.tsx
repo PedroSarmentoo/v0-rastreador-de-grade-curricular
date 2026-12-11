@@ -94,7 +94,10 @@ export function DisciplinaCard({ disciplina }: Props) {
         onPress={() => toggleDisciplina(id)}
         pressedScale={0.97}
         extraScale={cardPop}
-        style={[styles.card, getCardStyle(), webTransition()]}
+        hoverStyle={{ borderColor: getIconColor(), boxShadow: '0px 10px 28px rgba(0, 0, 0, 0.4)' }}
+        accessibilityRole="button"
+        accessibilityLabel={`${nome}, ${status}`}
+        style={[styles.card, getCardStyle(), webTransition('background-color, border-color, color, opacity, box-shadow')]}
       >
         <View style={styles.header}>
         <Animated.View style={{ transform: [{ scale: iconPop }] }}>
@@ -135,6 +138,8 @@ export function DisciplinaCard({ disciplina }: Props) {
           <View style={styles.actionsContainer}>
             <TouchableOpacity 
               style={styles.actionButton}
+              accessibilityRole="button"
+              accessibilityLabel={`Notas e aproveitamento de ${nome}`}
               onPress={(e) => {
                 e.stopPropagation();
                 setAproveitamentoVisible(true);
@@ -166,17 +171,17 @@ export function DisciplinaCard({ disciplina }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1, margin: 6, padding: 14, borderRadius: 12, borderWidth: 1, minHeight: 110 },
+  card: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, minHeight: 110 },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 8 },
   nome: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text, lineHeight: 20 },
   nomeRiscado: { textDecorationLine: 'line-through', opacity: 0.8 },
   nomeBloqueado: { opacity: 0.5 },
   preRequisitos: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 'auto', marginBottom: 8 },
-  preRequisitosText: { flex: 1, fontSize: 11, color: colors.textMuted },
+  preRequisitosText: { flex: 1, fontSize: 12, color: colors.textMuted },
   footerContainer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 'auto' },
   statusBadge: {},
-  statusText: { fontSize: 11, fontWeight: '500', textTransform: 'uppercase', letterSpacing: 0.5 },
-  cargaHorariaText: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
+  statusText: { fontSize: 12, fontWeight: '500', textTransform: 'uppercase', letterSpacing: 0.5 },
+  cargaHorariaText: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   actionsContainer: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   actionButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 6, paddingHorizontal: 8, borderRadius: 8, backgroundColor: colors.surfaceHover, minWidth: 32, minHeight: 32 },
   badgeProvas: { position: 'absolute', top: -6, right: -6, backgroundColor: colors.primary, borderRadius: 10, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' },

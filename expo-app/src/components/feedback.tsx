@@ -141,7 +141,7 @@ function ConfirmDialog({ opts, onResult }: { opts: ConfirmOptions | null; onResu
             { transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] },
           ]}
         >
-          <View style={[styles.dialogIcon, { backgroundColor: shown.destructive ? 'rgba(239,68,68,0.12)' : 'rgba(59,130,246,0.12)' }]}>
+          <View style={[styles.dialogIcon, { backgroundColor: shown.destructive ? 'rgba(255, 90, 110,0.12)' : 'rgba(47, 155, 255,0.12)' }]}>
             {shown.destructive ? <AlertTriangle size={24} color={accent} /> : <Info size={24} color={accent} />}
           </View>
           <Text style={styles.dialogTitle}>{shown.title}</Text>
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     paddingLeft: 18,
     paddingRight: 14,
     borderRadius: 14,
-    backgroundColor: '#20203a',
+    backgroundColor: '#1a2050',
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden',
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
 
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(5, 5, 15, 0.7)',
+    backgroundColor: 'rgba(5, 6, 25, 0.72)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -270,5 +270,5 @@ const styles = StyleSheet.create({
   dialogBtn: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center' },
   dialogBtnCancel: { backgroundColor: colors.surfaceLight, borderWidth: 1, borderColor: colors.border },
   dialogBtnCancelText: { color: colors.text, fontWeight: '600', fontSize: 15 },
-  dialogBtnConfirmText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  dialogBtnConfirmText: { color: colors.onAccent, fontWeight: '700', fontSize: 15 },
 });

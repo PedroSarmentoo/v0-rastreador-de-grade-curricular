@@ -6,12 +6,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Files, ChevronDown, CheckCircle, Paperclip, FileText, Trash2, X, Edit2, Plus, Save, Search } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { salvarAnexo, abrirAnexo, AnexoPerdidoError } from '../utils/anexos';
+import { useLayout } from '../theme/layout';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { AtividadeItem } from '../types';
 import { accRules, AccRule } from '../data/accs';
 
 export function AtividadesScreen() {
+  const { isDesktop, pagePadding } = useLayout();
   const { atividades, setAtividades } = useDisciplinas();
   const { notify } = useFeedback();
 
@@ -259,7 +261,7 @@ export function AtividadesScreen() {
           <Edit2 size={20} color={colors.textMuted} />
         </TouchableOpacity>
         <TouchableOpacity onPress={onRemover} style={styles.actionButton}>
-          <Trash2 size={20} color={'#ff4444'} />
+          <Trash2 size={20} color={'#ff5a6e'} />
         </TouchableOpacity>
       </View>
     </FadeInView>
@@ -267,7 +269,7 @@ export function AtividadesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.container, { padding: pagePadding, paddingTop: isDesktop ? 28 : 16 }]} showsVerticalScrollIndicator={isDesktop}>
         
         <View style={styles.header}>
           <Files size={28} color={colors.disponivel} />
@@ -355,7 +357,7 @@ export function AtividadesScreen() {
                 onPress={handleAddAcc}
                 activeOpacity={0.8}
               >
-                {editandoAccId ? <Save size={18} color="#FFF" /> : <Plus size={18} color="#FFF" />}
+                {editandoAccId ? <Save size={18} color={colors.onAccent} /> : <Plus size={18} color={colors.onAccent} />}
                 <Text style={styles.addBtnPrimaryText}>
                   {editandoAccId ? 'Salvar Edição' : 'Cadastrar ACC'}
                 </Text>
@@ -465,7 +467,7 @@ export function AtividadesScreen() {
                     onPress={handleAddAiex}
                     activeOpacity={0.8}
                   >
-                    {editandoAiexId ? <Save size={18} color="#FFF" /> : <Plus size={18} color="#FFF" />}
+                    {editandoAiexId ? <Save size={18} color={colors.onAccent} /> : <Plus size={18} color={colors.onAccent} />}
                     <Text style={styles.addBtnPrimaryText}>
                       {editandoAiexId ? 'Salvar Edição' : 'Cadastrar AIEX'}
                     </Text>
@@ -659,14 +661,14 @@ fileBtn: {
     backgroundColor: colors.disponivel, 
     paddingVertical: 14,
     borderRadius: 12,
-    boxShadow: '0px 4px 6px rgba(59, 130, 246, 0.3)',
+    boxShadow: '0px 4px 6px rgba(47, 155, 255, 0.3)',
   },
   editBtnPrimary: {
     backgroundColor: colors.cursando, 
-    boxShadow: '0px 4px 6px rgba(245, 158, 11, 0.3)',
+    boxShadow: '0px 4px 6px rgba(255, 176, 32, 0.3)',
   },
   addBtnPrimaryText: {
-    color: '#FFFFFF', 
+    color: colors.onAccent, 
     fontWeight: 'bold',
     fontSize: 15,
     letterSpacing: 0.5,

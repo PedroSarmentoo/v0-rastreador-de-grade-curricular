@@ -4,6 +4,7 @@ import { GraduationCap, Book, CheckCircle, PlayCircle, Calendar, Unlock, Lock, E
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { FadeInView, AnimatedProgressBar, AnimatedCounter } from './animations';
+import { useLayout } from '../theme/layout';
 
 export function EstatisticasHeader() {
   const { 
@@ -17,6 +18,7 @@ export function EstatisticasHeader() {
     disciplinasBloqueadas
   } = useDisciplinas();
 
+  const { isDesktop, columns } = useLayout();
   // Estado para controlar a visibilidade da formatura
   const [mostrarFormatura, setMostrarFormatura] = useState(true);
   // anoEstimadoFormatura vem como "2032.2" (ano.semestre) ou um texto como "Formado!"
@@ -24,7 +26,7 @@ export function EstatisticasHeader() {
   const formatura = matchFormatura ? { ano: matchFormatura[1], semestre: matchFormatura[2] } : null;
 
   return (
-    <FadeInView style={styles.container} offsetY={10}>
+    <FadeInView style={[styles.container, isDesktop && styles.containerDesktop]} offsetY={10}>
       <View style={styles.titleSection}>
         <GraduationCap size={28} color={colors.disponivel} />
         <Text style={styles.title}>Grade Curricular</Text>
@@ -44,7 +46,7 @@ export function EstatisticasHeader() {
         <AnimatedCounter value={progressoPercentual} suffix="% concluído" delay={150} duration={900} style={styles.progressText} />
       </View>
 
-      <View style={styles.statsGrid}>
+      <View style={[styles.statsGrid, isDesktop && columns >= 3 && styles.statsGridDesktop]}>
         <FadeInView delay={120} offsetY={8} scaleFrom={0.94} style={styles.statCard}>
           <Book size={20} color={colors.disponivel} />
           <AnimatedCounter value={totalDisciplinas} delay={200} style={styles.statValue} />
@@ -76,6 +78,9 @@ export function EstatisticasHeader() {
           <TouchableOpacity 
             style={styles.eyeButtonFormatura}
             onPress={() => setMostrarFormatura(!mostrarFormatura)}
+            accessibilityRole="button"
+            accessibilityLabel={mostrarFormatura ? 'Ocultar formatura prevista' : 'Mostrar formatura prevista'}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             activeOpacity={0.6}
           >
             {mostrarFormatura ? (
@@ -112,6 +117,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  containerDesktop: { paddingVertical: 24, paddingHorizontal: 28 },
+  statsGridDesktop: { flexWrap: 'nowrap' },
   titleSection: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -156,6 +163,8 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
     flexBasis: '28%',
     backgroundColor: colors.surfaceLight,
     borderRadius: 12,
@@ -171,7 +180,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   statLabel: {
-    fontSize: 10, 
+    fontSize: 11, 
     color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0, 

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, TextInput, FlatList, SectionList, TouchableOpacity, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Search, ChevronDown, ChevronUp, BookOpen, Clock } from 'lucide-react-native';
+import { useLayout } from '../theme/layout';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { equivalenciasDados, GrupoEquivalencia } from '../data/equivalencias';
@@ -64,6 +65,7 @@ function EquivalenciaItem({ grupo }: { grupo: GrupoEquivalencia }) {
 }
 
 export function EquivalenciasScreen() {
+  const { isDesktop, pagePadding } = useLayout();
   const [busca, setBusca] = useState('');
   const { nomeCurso } = useDisciplinas();
 
@@ -114,7 +116,7 @@ export function EquivalenciasScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingHorizontal: pagePadding, paddingTop: isDesktop ? 28 : 20 }]}>
         <Text style={styles.title}>Equivalências - Engenharia de Sistemas</Text>
         <Text style={styles.subtitle}>Encontre matérias em outros cursos que abatem a grade original de Eng. de Sistemas.</Text>
         
@@ -139,8 +141,8 @@ export function EquivalenciasScreen() {
             <Text style={styles.sectionTitle}>{title} Período</Text>
           </View>
         )}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.listContent, { padding: pagePadding }]}
+        showsVerticalScrollIndicator={isDesktop}
         stickySectionHeadersEnabled={false}
         ListFooterComponent={
           <View style={styles.footerContainer}>
@@ -301,10 +303,10 @@ const styles = StyleSheet.create({
   footerContainer: {
     marginTop: 20,
     padding: 16,
-    backgroundColor: 'rgba(59, 130, 246, 0.05)',
+    backgroundColor: 'rgba(47, 155, 255, 0.05)',
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.2)',
+    borderColor: 'rgba(47, 155, 255, 0.2)',
   },
   footerText: {
     fontSize: 13,

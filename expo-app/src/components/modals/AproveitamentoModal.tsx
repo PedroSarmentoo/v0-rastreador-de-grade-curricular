@@ -94,23 +94,22 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
   };
 
   const handleAddReprovacao = () => {
-    if (motivoReprovacao !== 'falta' && notaReprovacao.trim() !== '') {
-      const parsedNota = parseFloat(notaReprovacao.replace(',', '.'));
-      if (isNaN(parsedNota) || parsedNota < 0 || parsedNota > 100) {
-        showAlert('Erro', 'A nota da reprovação deve ser de 0 a 100.');
-        return;
-      }
+    // A nota é obrigatória: o CR conta todas as tentativas, inclusive as reprovadas (mesmo por falta)
+    const parsedNota = parseFloat(notaReprovacao.replace(',', '.'));
+    if (notaReprovacao.trim() === '' || isNaN(parsedNota) || parsedNota < 0 || parsedNota > 100) {
+      showAlert('Erro', 'Informe a média final da reprovação (0 a 100) — ela entra no cálculo do CR.');
+      return;
     }
 
-    if (!periodoAno.trim()) {
-      showAlert('Erro', 'Informe o ano (ex: 2023).');
+    if (!anoReprovValido) {
+      showAlert('Erro', 'Informe o ano com 4 dígitos (ex: 2023).');
       return;
     }
 
     const novaReprovacao: Reprovacao = {
       id: Math.random().toString(36).substring(2, 9),
       motivo: motivoReprovacao,
-      nota: (motivoReprovacao !== 'falta' && notaReprovacao.trim()) ? parseFloat(notaReprovacao.replace(',', '.')) : undefined,
+      nota: parsedNota,
       periodo: `${periodoAno.trim()}.${periodoSemestre}`
     };
 
@@ -168,7 +167,7 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
               />
               <Text style={styles.helpText}>A nota final que você tirou (ou está tirando) nesta disciplina.</Text>
 
-              <Text style={[styles.inputLabel, { marginTop: 16 }]}>Semestre da nota (opcional)</Text>
+              <Text style={[styles.inputLabel, { marginTop: 16 }]}>Semestre da nota (necessário para o CR por semestre)</Text>
               <View style={styles.semestreRow}>
                 <TextInput
                   style={[styles.input, styles.semestreAnoInput]}
@@ -224,8 +223,10 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
                   <View style={styles.reprovacaoInfo}>
                     <Text style={styles.reprovacaoPeriodo}>{rep.periodo}</Text>
                     <Text style={styles.reprovacaoMotivo}>Por {getMotivoLabel(rep.motivo)}</Text>
-                    {rep.nota !== undefined && (
+                    {rep.nota !== undefined ? (
                       <Text style={styles.reprovacaoNota}>Nota: {rep.nota}</Text>
+                    ) : (
+                      <Text style={[styles.reprovacaoNota, { color: colors.cursando }]}>Sem nota — não entra no CR. Remova e cadastre de novo.</Text>
                     )}
                   </View>
                   <TouchableOpacity onPress={() => handleRemoveReprovacao(rep.id)} style={styles.removeBtn}>
@@ -253,9 +254,9 @@ export function AproveitamentoModal({ visible, disciplina, onClose }: Props) {
                     ))}
                   </View>
 
-                  {motivoReprovacao !== 'falta' && (
+                  {(
                     <View style={styles.inputGroup}>
-                      <Text style={styles.inputLabel}>Nota tirada (0 a 100)</Text>
+                      <Text style={styles.inputLabel}>{motivoReprovacao === 'falta' ? 'Média final no histórico (0 a 100)' : 'Nota tirada (0 a 100)'}</Text>
                       <TextInput
                         style={styles.input}
                         value={notaReprovacao}

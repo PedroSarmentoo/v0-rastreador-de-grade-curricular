@@ -16,6 +16,10 @@ import { EquivalenciasScreen } from './src/screens/EquivalenciasScreen';
 
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { colors } from './src/theme/colors';
+import { CONTENT_MAX_WIDTH } from './src/theme/layout';
+import { installWebGlobalStyles } from './src/theme/webGlobal';
+
+installWebGlobalStyles();
 import { FadeInView, easeOut, prefersReducedMotion, webTransition } from './src/components/animations';
 
 import { Platform } from 'react-native';
@@ -60,7 +64,7 @@ function NavItem({ icon: Icon, label, active, collapsed, onPress }: NavItemProps
   const color = active ? colors.disponivel : colors.textMuted;
 
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} {...({ title: collapsed ? label : undefined } as any)}>
       {({ hovered, pressed }: any) => (
         <Animated.View
           style={[
@@ -68,7 +72,7 @@ function NavItem({ icon: Icon, label, active, collapsed, onPress }: NavItemProps
             {
               backgroundColor: activeAnim.interpolate({
                 inputRange: [0, 1],
-                outputRange: [hovered || pressed ? 'rgba(255, 255, 255, 0.04)' : 'rgba(59, 130, 246, 0)', 'rgba(59, 130, 246, 0.12)'],
+                outputRange: [hovered || pressed ? 'rgba(255, 255, 255, 0.04)' : 'rgba(47, 155, 255, 0)', 'rgba(47, 155, 255, 0.12)'],
               }),
               transform: [{ scale: pressed ? 0.97 : 1 }],
             },
@@ -208,9 +212,10 @@ function useAbaAtiva(): [Tab, (t: Tab) => void] {
 
 function MainNavigator() {
   const [activeTab, setActiveTab] = useAbaAtiva();
-  const [isCollapsed, setIsCollapsed] = useState(true);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  // Em telas largas a barra já começa aberta (com os nomes); o usuário pode recolher
+  const [isCollapsed, setIsCollapsed] = useState(() => width < 1280);
   const isMobile = width < 768;
   const sidebarWidth = useRef(new Animated.Value(SIDEBAR_COLLAPSED)).current;
 
@@ -253,13 +258,13 @@ function MainNavigator() {
       <Animated.View style={[styles.sidebar, { width: sidebarWidth, paddingTop: Math.max(insets.top, 24), paddingBottom: Math.max(insets.bottom, 24) }]}>
         
         <View style={styles.logoContainer}>
-          <TouchableOpacity onPress={() => setIsCollapsed(!isCollapsed)} activeOpacity={0.7} style={styles.toggleBtn}>
+          <TouchableOpacity onPress={() => setIsCollapsed(!isCollapsed)} activeOpacity={0.7} style={styles.toggleBtn} accessibilityRole="button" accessibilityLabel={isCollapsed ? 'Expandir menu' : 'Menu'}>
             {isCollapsed ? <Menu size={28} color={colors.disponivel} /> : <GraduationCap size={28} color={colors.disponivel} />}
           </TouchableOpacity>
           {!isCollapsed && (
             <FadeInView offsetY={0} offsetX={-8} duration={260} delay={80} style={styles.logoTextWrap}>
               <Text style={styles.logoText} numberOfLines={1}>Unigrade</Text>
-              <TouchableOpacity onPress={() => setIsCollapsed(true)} activeOpacity={0.7} style={{ marginLeft: 'auto' }}>
+              <TouchableOpacity onPress={() => setIsCollapsed(true)} activeOpacity={0.7} style={{ marginLeft: 'auto', padding: 6 }} accessibilityRole="button" accessibilityLabel="Recolher menu">
                 <Menu size={22} color={colors.textMuted} />
               </TouchableOpacity>
             </FadeInView>
@@ -370,7 +375,7 @@ const styles = StyleSheet.create({
   },
   content: { flex: 1, backgroundColor: colors.background, alignItems: 'center' },
   // Em telas muito largas o conteúdo fica centralizado com largura confortável de leitura
-  screen: { flex: 1, width: '100%', maxWidth: 1200 },
+  screen: { flex: 1, width: '100%', maxWidth: CONTENT_MAX_WIDTH },
   bottomBar: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
@@ -384,7 +389,7 @@ const styles = StyleSheet.create({
     left: 0,
     height: 48,
     borderRadius: 14,
-    backgroundColor: 'rgba(59, 130, 246, 0.14)',
+    backgroundColor: 'rgba(47, 155, 255, 0.14)',
     pointerEvents: 'none',
   },
   bottomItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, height: 52 },

@@ -1,18 +1,34 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Target, Clock, ChevronRight, TrendingUp, MapPin, CalendarDays, Award, PieChart, Activity, AlertTriangle, TrendingDown, Frown } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { MEDIA_ATUAL } from '../utils/regrasAprovacao';
+import { MEDIA_ATUAL, getMediaAprovacao } from '../utils/regrasAprovacao';
+import { calcularCR } from '../utils/cr';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { BarChart, ProgressChart } from 'react-native-chart-kit';
 import { FadeInView, AnimatedCounter } from '../components/animations';
+import { useLayout } from '../theme/layout';
 
-const screenWidth = Dimensions.get('window').width;
+// Mede a largura real do container (os gráficos precisam de largura em px)
+function useMeasuredWidth(fallback = 300): [number, (e: any) => void] {
+  const [w, setW] = useState(fallback);
+  const onLayout = useCallback((e: any) => {
+    const nw = Math.floor(e.nativeEvent.layout.width);
+    if (nw > 0) setW((prev) => (Math.abs(prev - nw) > 1 ? nw : prev));
+  }, []);
+  return [w, onLayout];
+}
 
 export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => void }) {
   const { disciplinas, atividades } = useDisciplinas();
+  const { isDesktop, isWide, pagePadding } = useLayout();
+  const [progressW, onProgressLayout] = useMeasuredWidth();
+  const [barW, onBarLayout] = useMeasuredWidth();
+  const cr = useMemo(() => calcularCR(disciplinas), [disciplinas]);
+  const crAcum = cr.acumulado ?? 0;
+  const cell = isWide ? styles.cellWide : styles.cellFull;
 
   // --- CÁLCULO DE ESTATÍSTICAS ---
   const totalDisciplinas = disciplinas.length || 1; 
@@ -89,10 +105,10 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
   }, [disciplinas]);
 
   const chartConfig = {
-    backgroundGradientFrom: colors.background,
-    backgroundGradientTo: colors.background,
-    color: (opacity = 1) => `rgba(139, 92, 246, ${opacity})`,
-    labelColor: (opacity = 1) => `rgba(156, 163, 175, ${opacity})`,
+    backgroundGradientFrom: colors.surfaceHover,
+    backgroundGradientTo: colors.surfaceHover,
+    color: (opacity = 1) => `rgba(139, 123, 255, ${opacity})`,
+    labelColor: (opacity = 1) => `rgba(154, 166, 224, ${opacity})`,
     strokeWidth: 2,
     barPercentage: 0.6,
     fillShadowGradient: colors.primary,
@@ -105,84 +121,130 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingHorizontal: pagePadding, paddingTop: isDesktop ? 28 : 20 }]}>
         <FadeInView offsetY={0} offsetX={-12}>
           <Text style={styles.greeting}>Olá, Estudante! 👋</Text>
           <Text style={styles.subtitle}>Aqui está o seu resumo acadêmico</Text>
         </FadeInView>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.content, { padding: pagePadding }]} showsVerticalScrollIndicator={false}>
         
         {/* --- ESTATÍSTICAS --- */}
         <Text style={styles.sectionTitle}>Visão Geral</Text>
         <View style={styles.statsGrid}>
           
           <FadeInView delay={60} offsetY={14} scaleFrom={0.96} style={styles.statCard}>
-            <View style={[styles.statIconBox, { backgroundColor: 'rgba(59, 130, 246, 0.1)' }]}>
-              <TrendingUp size={20} color="#3B82F6" />
+            <View style={[styles.statIconBox, { backgroundColor: 'rgba(47, 155, 255, 0.1)' }]}>
+              <TrendingUp size={20} color="#2f9bff" />
             </View>
             <AnimatedCounter value={progressoCurso} suffix="%" delay={150} style={styles.statValue} />
             <Text style={styles.statLabel}>Curso Concluído</Text>
           </FadeInView>
 
           <FadeInView delay={130} offsetY={14} scaleFrom={0.96} style={styles.statCard}>
-            <View style={[styles.statIconBox, { backgroundColor: 'rgba(245, 158, 11, 0.1)' }]}>
-              <Target size={20} color="#F59E0B" />
+            <View style={[styles.statIconBox, { backgroundColor: 'rgba(255, 176, 32, 0.1)' }]}>
+              <Target size={20} color="#ffb020" />
             </View>
             <AnimatedCounter value={Math.max(0, 200 - horasAcc)} suffix="h" delay={200} style={styles.statValue} />
             <Text style={styles.statLabel}>Horas Faltantes</Text>
             <Text style={styles.statSubValueRight}>Total: {horasAcc}h</Text>
           </FadeInView>
 
+          <FadeInView delay={200} offsetY={14} scaleFrom={0.96} style={styles.statCard}>
+            <View style={[styles.statIconBox, { backgroundColor: 'rgba(34, 229, 138, 0.1)' }]}>
+              <Award size={20} color={colors.concluida} />
+            </View>
+            <AnimatedCounter value={disciplinasConcluidas} delay={250} style={styles.statValue} />
+            <Text style={styles.statLabel}>Disciplinas Concluídas</Text>
+            <Text style={styles.statSubValueRight}>de {disciplinas.length}</Text>
+          </FadeInView>
+
+          <FadeInView delay={270} offsetY={14} scaleFrom={0.96} style={styles.statCard}>
+            <View style={[styles.statIconBox, { backgroundColor: 'rgba(255, 176, 32, 0.1)' }]}>
+              <Activity size={20} color={colors.cursando} />
+            </View>
+            <AnimatedCounter value={disciplinas.filter(d => d.status === 'cursando').length} delay={320} style={styles.statValue} />
+            <Text style={styles.statLabel}>Cursando Agora</Text>
+          </FadeInView>
+
         </View>
-
-
 
         {/* --- ANÁLISE DE DESEMPENHO --- */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Análise de Desempenho</Text>
         </View>
 
+        <View style={styles.sectionsGrid}>
         {/* CARD CR / MÉDIA GERAL */}
-        <FadeInView delay={200} offsetY={14} style={styles.crCard}>
+        <FadeInView delay={200} offsetY={14} style={[styles.crCard, cell]}>
           <Text style={styles.crLabel}>Coeficiente de Rendimento (CR)</Text>
           <View style={styles.crValueContainer}>
-            <Award size={32} color={parseFloat(stats.mediaGeral) >= MEDIA_ATUAL ? colors.concluida : parseFloat(stats.mediaGeral) > 0 ? colors.cursando : colors.textMuted} style={{marginRight: 8}} />
+            <Award size={32} color={crAcum >= MEDIA_ATUAL ? colors.concluida : crAcum > 0 ? colors.cursando : colors.textMuted} style={{marginRight: 8}} />
             <AnimatedCounter
-              value={parseFloat(stats.mediaGeral)}
-              decimals={1}
+              value={crAcum}
               delay={250}
               duration={1000}
-              style={[ styles.crValue, { color: parseFloat(stats.mediaGeral) >= MEDIA_ATUAL ? colors.concluida : parseFloat(stats.mediaGeral) > 0 ? colors.cursando : colors.textMuted } ]}
+              style={[ styles.crValue, { color: crAcum >= MEDIA_ATUAL ? colors.concluida : crAcum > 0 ? colors.cursando : colors.textMuted } ]}
             />
           </View>
           <Text style={styles.crSubtext}>
-            Média baseada nas {stats.totalComNota} notas registradas.
+            {cr.tentativas > 0
+              ? `Média ponderada pela carga horária, contando ${cr.tentativas} ${cr.tentativas === 1 ? 'tentativa' : 'tentativas'} (aprovações e reprovações).`
+              : 'Registre notas e semestres nas disciplinas concluídas para calcular o CR.'}
           </Text>
+          {(cr.semNota > 0 || cr.semPeriodo > 0) && (
+            <Text style={styles.crAviso}>
+              {cr.semNota > 0 ? `${cr.semNota} reprovação(ões) sem nota ficaram de fora. ` : ''}
+              {cr.semPeriodo > 0 ? `${cr.semPeriodo} nota(s) sem semestre entram só no CR geral.` : ''}
+            </Text>
+          )}
         </FadeInView>
+
+        {/* CR POR SEMESTRE */}
+        {cr.porSemestre.length > 0 && (
+          <FadeInView delay={230} offsetY={14} style={[styles.dashboardSection, cell]}>
+            <View style={styles.dashboardSectionHeader}>
+              <TrendingUp size={20} color={colors.disponivel} />
+              <Text style={styles.dashboardSectionTitle}>CR por Semestre</Text>
+            </View>
+            {cr.porSemestre.map((s) => {
+              const ok = s.cr >= getMediaAprovacao(s.periodo);
+              const cor = ok ? colors.concluida : colors.cursando;
+              return (
+                <View key={s.periodo} style={styles.crSemRow}>
+                  <Text style={styles.crSemPeriodo}>{s.periodo}</Text>
+                  <View style={styles.crSemTrilho}>
+                    <View style={[styles.crSemBarra, { width: `${Math.min(s.crExato, 100)}%`, backgroundColor: cor }]} />
+                  </View>
+                  <Text style={[styles.crSemValor, { color: cor }]}>{s.cr}</Text>
+                </View>
+              );
+            })}
+          </FadeInView>
+        )}
 
         {/* SEÇÃO GRÁFICO - TAXA DE SUCESSO */}
         {stats.tentativasTotais > 0 && (
-          <FadeInView delay={270} offsetY={14} style={styles.dashboardSection}>
+          <FadeInView delay={270} offsetY={14} style={[styles.dashboardSection, cell]}>
             <View style={styles.dashboardSectionHeader}>
               <PieChart size={20} color={colors.disponivel} />
               <Text style={styles.dashboardSectionTitle}>Taxa de Aprovação</Text>
             </View>
             
-            <View style={styles.progressChartContainer}>
+            <View style={styles.progressChartContainer} onLayout={onProgressLayout}>
               <ProgressChart
                 data={{
                   labels: ["Aprovação"],
                   data: [stats.taxaSucesso]
                 }}
-                width={screenWidth - 80}
+                width={progressW}
                 height={160}
                 strokeWidth={16}
                 radius={54}
                 chartConfig={{
                   ...chartConfig,
-                  color: (opacity = 1) => `rgba(16, 185, 129, ${opacity})`,
+                  color: (opacity = 1) => `rgba(34, 229, 138, ${opacity})`,
                 }}
                 hideLegend={true}
               />
@@ -200,26 +262,26 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
 
         {/* SEÇÃO GRÁFICO - DISTRIBUIÇÃO DAS NOTAS */}
         {stats.totalComNota > 0 && (
-          <FadeInView delay={340} offsetY={14} style={styles.dashboardSection}>
+          <FadeInView delay={340} offsetY={14} style={[styles.dashboardSection, cell]}>
             <View style={styles.dashboardSectionHeader}>
               <Activity size={20} color={colors.cursando} />
               <Text style={styles.dashboardSectionTitle}>Distribuição das Notas</Text>
             </View>
             
-            <View style={styles.barChartWrapper}>
+            <View style={styles.barChartWrapper} onLayout={onBarLayout}>
               <BarChart
                 data={{
                   labels: [`0-${MEDIA_ATUAL - 1}`, `${MEDIA_ATUAL}-69`, "70-89", "90-100"],
                   datasets: [{ data: stats.histograma }]
                 }}
-                width={screenWidth - 80}
+                width={barW}
                 height={220}
                 yAxisLabel=""
                 yAxisSuffix=""
                 chartConfig={{
                   ...chartConfig,
                   fillShadowGradient: colors.cursando,
-                  color: (opacity = 1) => `rgba(59, 130, 246, ${opacity})`,
+                  color: (opacity = 1) => `rgba(47, 155, 255, ${opacity})`,
                 }}
                 withInnerLines={true}
                 showValuesOnTopOfBars={true}
@@ -231,7 +293,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
         )}
 
         {/* SEÇÃO REPROVAÇÕES */}
-        <FadeInView delay={410} offsetY={14} style={styles.dashboardSection}>
+        <FadeInView delay={410} offsetY={14} style={[styles.dashboardSection, cell]}>
           <View style={styles.dashboardSectionHeader}>
             <AlertTriangle size={20} color={colors.error} />
             <Text style={styles.dashboardSectionTitle}>Histórico de Reprovações</Text>
@@ -259,7 +321,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
 
         {/* SEÇÃO MELHORES DISCIPLINAS */}
         {stats.melhores.length > 0 && (
-          <FadeInView delay={480} offsetY={14} style={styles.dashboardSection}>
+          <FadeInView delay={480} offsetY={14} style={[styles.dashboardSection, cell]}>
             <View style={styles.dashboardSectionHeader}>
               <TrendingUp size={20} color={colors.concluida} />
               <Text style={styles.dashboardSectionTitle}>Top 3 Melhores Notas</Text>
@@ -275,7 +337,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
 
         {/* SEÇÃO PIORES DISCIPLINAS */}
         {stats.piores.length > 0 && (
-          <FadeInView delay={550} offsetY={14} style={styles.dashboardSection}>
+          <FadeInView delay={550} offsetY={14} style={[styles.dashboardSection, cell]}>
             <View style={styles.dashboardSectionHeader}>
               <TrendingDown size={20} color={colors.error} />
               <Text style={styles.dashboardSectionTitle}>Maiores Dificuldades</Text>
@@ -288,6 +350,8 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
             ))}
           </FadeInView>
         )}
+
+        </View>
 
         {stats.totalComNota === 0 && stats.totalReprovacoes === 0 && (
           <FadeInView delay={600} offsetY={14} style={styles.emptyStateStats}>
@@ -320,7 +384,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginTop: 16,
     gap: 8,
-    boxShadow: '0px 4px 6px rgba(99, 102, 241, 0.3)',
+    boxShadow: '0px 4px 6px rgba(139, 123, 255, 0.3)',
   },
   dashboardBtnText: {
     color: colors.background,
@@ -328,12 +392,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 24, marginBottom: 12 },
-  sectionTitle: { fontSize: 18, fontWeight: 'bold', color: colors.text, marginBottom: 0, marginTop: 0 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 28, marginBottom: 0 },
+  sectionTitle: { fontSize: 18, fontWeight: 'bold', color: colors.text, marginBottom: 12, marginTop: 0 },
   seeAllText: { fontSize: 14, color: colors.disponivel, fontWeight: '600' },
 
-  statsGrid: { flexDirection: 'row', gap: 12 },
-  statCard: { flex: 1, backgroundColor: colors.surface, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  statCard: { flexGrow: 1, flexShrink: 1, flexBasis: 140, minWidth: 140, backgroundColor: colors.surface, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
   statIconBox: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   statValue: { fontSize: 24, fontWeight: '900', color: colors.text, marginBottom: 2 },
   statLabel: { fontSize: 13, color: colors.textMuted, fontWeight: '500' },
@@ -341,7 +405,7 @@ const styles = StyleSheet.create({
 
   aulasList: { gap: 8 },
   aulaDashboardCard: { flexDirection: 'row', backgroundColor: colors.surfaceLight, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  aulaTimeBox: { backgroundColor: 'rgba(59, 130, 246, 0.1)', paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRightWidth: 1, borderRightColor: colors.border },
+  aulaTimeBox: { backgroundColor: 'rgba(47, 155, 255, 0.1)', paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRightWidth: 1, borderRightColor: colors.border },
   aulaTimeText: { color: colors.disponivel, fontWeight: 'bold', fontSize: 14 },
   aulaTimeSub: { color: colors.disponivel, fontSize: 11, opacity: 0.8 },
   aulaInfoBox: { flex: 1, padding: 12, justifyContent: 'center' },
@@ -362,16 +426,25 @@ const styles = StyleSheet.create({
   addBtnText: { color: colors.text, fontWeight: '600', fontSize: 13 },
 
   /* --- STYLES DAS ESTATISTICAS --- */
-  crCard: { backgroundColor: colors.surfaceHover, padding: 20, borderRadius: 16, alignItems: 'center', marginBottom: 24, borderWidth: 1, borderColor: colors.border },
+  crCard: { backgroundColor: colors.surfaceHover, padding: 20, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginBottom: 0, borderWidth: 1, borderColor: colors.border },
   crLabel: { fontSize: 14, color: colors.textMuted, fontWeight: '600', textTransform: 'uppercase', marginBottom: 12, letterSpacing: 0.5, textAlign: 'center' },
   crValueContainer: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
   crValue: { fontSize: 48, fontWeight: 'bold' },
+  crAviso: { fontSize: 12, color: colors.cursando, textAlign: 'center', marginTop: 8 },
+  crSemRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
+  crSemPeriodo: { width: 52, fontSize: 13, color: colors.textMuted, fontWeight: '600' },
+  crSemTrilho: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.background, overflow: 'hidden' },
+  crSemBarra: { height: '100%', borderRadius: 4 },
+  crSemValor: { width: 32, textAlign: 'right', fontSize: 14, fontWeight: '700' },
   crSubtext: { fontSize: 12, color: colors.text, textAlign: 'center', fontStyle: 'italic' },
   
-  dashboardSection: { marginBottom: 24, backgroundColor: colors.surfaceHover, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colors.border },
+  dashboardSection: { marginBottom: 0, backgroundColor: colors.surfaceHover, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colors.border },
   dashboardSectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 16, gap: 8 },
   dashboardSectionTitle: { fontSize: 16, fontWeight: 'bold', color: colors.text },
   
+  sectionsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
+  cellFull: { width: '100%' },
+  cellWide: { flexBasis: '48%', flexGrow: 1, minWidth: 0 },
   statsGridRow: { flexDirection: 'row', gap: 6, justifyContent: 'space-between' },
   statBox: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 8, paddingVertical: 12, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
   statBoxValue: { fontSize: 22, fontWeight: 'bold', color: colors.text, marginBottom: 6 },
@@ -388,6 +461,6 @@ const styles = StyleSheet.create({
   progressChartLabelContainer: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   progressChartPercentage: { fontSize: 32, fontWeight: 'bold', color: colors.concluida },
   progressChartSubtext: { fontSize: 11, color: colors.textMuted, marginTop: 4, fontWeight: '500' },
-  barChartWrapper: { alignItems: 'center', marginTop: 8, marginLeft: -16 },
+  barChartWrapper: { alignItems: 'center', marginTop: 8, overflow: 'hidden' },
   chartStyle: { borderRadius: 12, paddingRight: 0 }
 });
