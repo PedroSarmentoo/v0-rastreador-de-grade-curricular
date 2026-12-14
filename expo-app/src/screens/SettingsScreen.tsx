@@ -9,6 +9,8 @@ import { useLayout } from '../theme/layout';
 import { colors } from '../theme/colors';
 import { MenuGrade } from '../components/MenuGrade';
 import { BackupCard } from '../components/BackupCard';
+import { NuvemCard } from '../components/NuvemCard';
+import { ImportarHistoricoCard } from '../components/ImportarHistoricoCard';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 
 interface SettingsScreenProps {
@@ -16,7 +18,7 @@ interface SettingsScreenProps {
 }
 
 export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
-  const { isDesktop, pagePadding } = useLayout();
+  const { isDesktop, isWide, pagePadding } = useLayout();
   const { nomeCurso, setNomeCurso, resetarGrade } = useDisciplinas();
   const { notify, confirm } = useFeedback();
 
@@ -109,6 +111,9 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
           <Text style={styles.headerSubtitle}>Gerencie os dados da sua aplicação</Text>
         </View>
 
+        {/* Em telas largas: coluna 1 = perfil/ferramentas, coluna 2 = dados (backup, importação, grade) */}
+        <View style={isWide ? styles.colunas : undefined}>
+        <View style={isWide ? styles.coluna : undefined}>
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <User size={20} color={colors.disponivel} />
@@ -166,12 +171,20 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
           </TouchableOpacity>
         </View>
 
+        </View>
+        <View style={isWide ? styles.coluna : undefined}>
         {/* BACKUP COMPLETO DO PROGRESSO */}
+        <NuvemCard />
         <BackupCard />
+
+        {/* IMPORTAR HISTÓRICO COLADO DO PORTAL */}
+        <ImportarHistoricoCard />
 
         {/* COMPONENTE DE IMPORTAR/EXPORTAR */}
         <MenuGrade />
-        
+        </View>
+        </View>
+
         <View style={styles.aboutContainer}>
           <Text style={styles.aboutTitle}>Sobre o App</Text>
           <Text style={styles.aboutText}>UniGrade v1.4.0</Text>
@@ -317,6 +330,8 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
 }
 
 const styles = StyleSheet.create({
+  colunas: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
+  coluna: { flex: 1, minWidth: 0 },
   container: { flex: 1, backgroundColor: colors.background },
   scrollView: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },

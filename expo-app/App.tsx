@@ -24,7 +24,6 @@ import { FadeInView, easeOut, prefersReducedMotion, webTransition } from './src/
 
 import { Platform } from 'react-native';
 import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from "@vercel/speed-insights/next"
 
 // Renderizando de forma segura a Analytics apenas se estiver rodando na web
 const SafeAnalytics = () => {

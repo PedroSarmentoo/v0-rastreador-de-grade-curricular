@@ -11,7 +11,7 @@ const PREFIXO_CHAVES = '@grade_curricular';
 const ACC_KEY = '@grade_curricular_acc_v2';
 export const ULTIMO_BACKUP_KEY = '@unigrade_ultimo_backup'; // fora do prefixo: não entra no backup
 
-interface ArquivoBackup {
+export interface ArquivoBackup {
   app: 'unigrade';
   versao: 1;
   criadoEm: string;

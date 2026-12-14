@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Pressable, ScrollView, useWindowDimensions } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Pressable, ScrollView, Platform, useWindowDimensions } from 'react-native';
 import { CheckSquare, PlaySquare, Square, Lock, LayoutGrid, Search, X } from 'lucide-react-native';
 import { colors } from '../theme/colors';
 import { Disciplina } from '../types';
@@ -33,6 +33,22 @@ export function FiltroGrade({ filtro, onFiltro, busca, onBusca, contagem }: Prop
   const { width } = useWindowDimensions();
   // No celular os chips ficam numa linha só, com rolagem horizontal
   const compacto = width < 600;
+  const buscaRef = useRef<TextInput>(null);
+
+  // Atalho (web): "/" foca a busca, exceto quando já se está digitando em algum campo
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const alvo = e.target as HTMLElement | null;
+      const tag = alvo?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || alvo?.isContentEditable) return;
+      e.preventDefault();
+      buscaRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const chips = OPCOES.map(({ key, label, Icon, color, bg, border }) => {
     const ativo = filtro === key;
@@ -63,9 +79,14 @@ export function FiltroGrade({ filtro, onFiltro, busca, onBusca, contagem }: Prop
       <View style={styles.searchBox}>
         <Search size={18} color={colors.textMuted} />
         <TextInput
+          ref={buscaRef}
           value={busca}
           onChangeText={onBusca}
-          placeholder="Buscar disciplina..."
+          onKeyPress={(e: any) => {
+            // Esc limpa a busca e sai do campo
+            if (Platform.OS === 'web' && e.nativeEvent?.key === 'Escape') { onBusca(''); buscaRef.current?.blur(); }
+          }}
+          placeholder="Buscar disciplina (atalho: /)"
           placeholderTextColor={colors.textMuted}
           style={styles.searchInput}
           accessibilityLabel="Buscar disciplina"

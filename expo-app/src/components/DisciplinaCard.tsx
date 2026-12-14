@@ -7,7 +7,8 @@ import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 
 import { AproveitamentoModal } from './modals/AproveitamentoModal';
-import { GraduationCap } from 'lucide-react-native';
+import { NotasParciaisModal } from './modals/NotasParciaisModal';
+import { GraduationCap, Calculator } from 'lucide-react-native';
 
 interface Props {
   disciplina: Disciplina;
@@ -16,6 +17,7 @@ interface Props {
 export function DisciplinaCard({ disciplina }: Props) {
   const { toggleDisciplina, disciplinas, avaliacoes } = useDisciplinas();
   const [aproveitamentoVisible, setAproveitamentoVisible] = useState(false);
+  const [parciaisVisible, setParciaisVisible] = useState(false);
   const { id, nome, status, preRequisitos, notaFinal, reprovacoes, cargaHoraria } = disciplina;
   const cardPop = usePopOnChange(status, 1.025);
   const iconPop = usePopOnChange(status, 1.35);
@@ -136,6 +138,24 @@ export function DisciplinaCard({ disciplina }: Props) {
 
         {status !== 'bloqueada' && (
           <View style={styles.actionsContainer}>
+            {status === 'cursando' && (
+              <TouchableOpacity
+                style={styles.actionButton}
+                accessibilityRole="button"
+                accessibilityLabel={`Notas parciais de ${nome}`}
+                onPress={(e) => {
+                  e.stopPropagation();
+                  setParciaisVisible(true);
+                }}
+              >
+                <Calculator size={16} color={getIconColor()} />
+                {(avaliacoes[id]?.length ?? 0) > 0 && (
+                  <View style={styles.badgeProvas}>
+                    <Text style={styles.badgeProvasText}>{avaliacoes[id].length}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            )}
             <TouchableOpacity 
               style={styles.actionButton}
               accessibilityRole="button"
@@ -161,6 +181,11 @@ export function DisciplinaCard({ disciplina }: Props) {
 
 
 
+      <NotasParciaisModal
+        visible={parciaisVisible}
+        disciplina={disciplina}
+        onClose={() => setParciaisVisible(false)}
+      />
       <AproveitamentoModal
         visible={aproveitamentoVisible}
         disciplina={disciplina}

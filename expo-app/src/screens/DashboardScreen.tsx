@@ -7,25 +7,15 @@ import { MEDIA_ATUAL, getMediaAprovacao } from '../utils/regrasAprovacao';
 import { calcularCR } from '../utils/cr';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
-import { BarChart, ProgressChart } from 'react-native-chart-kit';
+import { RingProgress, HistogramBars } from '../components/charts';
+import { SimuladorCR } from '../components/SimuladorCR';
+import { AvisoLogin } from '../components/AvisoLogin';
 import { FadeInView, AnimatedCounter } from '../components/animations';
 import { useLayout } from '../theme/layout';
-
-// Mede a largura real do container (os gráficos precisam de largura em px)
-function useMeasuredWidth(fallback = 300): [number, (e: any) => void] {
-  const [w, setW] = useState(fallback);
-  const onLayout = useCallback((e: any) => {
-    const nw = Math.floor(e.nativeEvent.layout.width);
-    if (nw > 0) setW((prev) => (Math.abs(prev - nw) > 1 ? nw : prev));
-  }, []);
-  return [w, onLayout];
-}
 
 export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => void }) {
   const { disciplinas, atividades } = useDisciplinas();
   const { isDesktop, isWide, pagePadding } = useLayout();
-  const [progressW, onProgressLayout] = useMeasuredWidth();
-  const [barW, onBarLayout] = useMeasuredWidth();
   const cr = useMemo(() => calcularCR(disciplinas), [disciplinas]);
   const crAcum = cr.acumulado ?? 0;
   const cell = isWide ? styles.cellWide : styles.cellFull;
@@ -104,18 +94,6 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
     };
   }, [disciplinas]);
 
-  const chartConfig = {
-    backgroundGradientFrom: colors.surfaceHover,
-    backgroundGradientTo: colors.surfaceHover,
-    color: (opacity = 1) => `rgba(139, 123, 255, ${opacity})`,
-    labelColor: (opacity = 1) => `rgba(154, 166, 224, ${opacity})`,
-    strokeWidth: 2,
-    barPercentage: 0.6,
-    fillShadowGradient: colors.primary,
-    fillShadowGradientOpacity: 0.8,
-    useShadowColorFromDataset: false,
-    decimalPlaces: 0,
-  };
 
 
 
@@ -129,7 +107,8 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
       </View>
 
       <ScrollView contentContainerStyle={[styles.content, { padding: pagePadding }]} showsVerticalScrollIndicator={false}>
-        
+        <AvisoLogin onAbrirConfiguracoes={() => onChangeTab('settings')} />
+
         {/* --- ESTATÍSTICAS --- */}
         <Text style={styles.sectionTitle}>Visão Geral</Text>
         <View style={styles.statsGrid}>
@@ -224,6 +203,11 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
           </FadeInView>
         )}
 
+        {/* SIMULADOR DE CR + ALERTA DE RISCO (largura total) */}
+        <FadeInView delay={250} offsetY={14} style={styles.cellFull}>
+          <SimuladorCR />
+        </FadeInView>
+
         {/* SEÇÃO GRÁFICO - TAXA DE SUCESSO */}
         {stats.tentativasTotais > 0 && (
           <FadeInView delay={270} offsetY={14} style={[styles.dashboardSection, cell]}>
@@ -232,30 +216,13 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
               <Text style={styles.dashboardSectionTitle}>Taxa de Aprovação</Text>
             </View>
             
-            <View style={styles.progressChartContainer} onLayout={onProgressLayout}>
-              <ProgressChart
-                data={{
-                  labels: ["Aprovação"],
-                  data: [stats.taxaSucesso]
-                }}
-                width={progressW}
-                height={160}
-                strokeWidth={16}
-                radius={54}
-                chartConfig={{
-                  ...chartConfig,
-                  color: (opacity = 1) => `rgba(34, 229, 138, ${opacity})`,
-                }}
-                hideLegend={true}
+            <View style={styles.progressChartContainer}>
+              <RingProgress
+                value={stats.taxaSucesso}
+                label={`${Math.round(stats.taxaSucesso * 100)}%`}
+                sublabel={`${stats.countConcluidas} de ${stats.tentativasTotais} concluídas`}
+                color={colors.concluida}
               />
-              <View style={styles.progressChartLabelContainer}>
-                <Text style={styles.progressChartPercentage}>
-                  {Math.round(stats.taxaSucesso * 100)}%
-                </Text>
-                <Text style={styles.progressChartSubtext}>
-                  {stats.countConcluidas} de {stats.tentativasTotais} concluídas
-                </Text>
-              </View>
             </View>
           </FadeInView>
         )}
@@ -268,25 +235,11 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
               <Text style={styles.dashboardSectionTitle}>Distribuição das Notas</Text>
             </View>
             
-            <View style={styles.barChartWrapper} onLayout={onBarLayout}>
-              <BarChart
-                data={{
-                  labels: [`0-${MEDIA_ATUAL - 1}`, `${MEDIA_ATUAL}-69`, "70-89", "90-100"],
-                  datasets: [{ data: stats.histograma }]
-                }}
-                width={barW}
-                height={220}
-                yAxisLabel=""
-                yAxisSuffix=""
-                chartConfig={{
-                  ...chartConfig,
-                  fillShadowGradient: colors.cursando,
-                  color: (opacity = 1) => `rgba(47, 155, 255, ${opacity})`,
-                }}
-                withInnerLines={true}
-                showValuesOnTopOfBars={true}
-                fromZero={true}
-                style={styles.chartStyle}
+            <View style={styles.barChartWrapper}>
+              <HistogramBars
+                labels={[`0-${MEDIA_ATUAL - 1}`, `${MEDIA_ATUAL}-69`, '70-89', '90-100']}
+                values={stats.histograma}
+                colors={[colors.error, colors.cursando, colors.disponivel, colors.concluida]}
               />
             </View>
           </FadeInView>
@@ -401,7 +354,8 @@ const styles = StyleSheet.create({
   statIconBox: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   statValue: { fontSize: 24, fontWeight: '900', color: colors.text, marginBottom: 2 },
   statLabel: { fontSize: 13, color: colors.textMuted, fontWeight: '500' },
-  statSubValueRight: { position: 'absolute', bottom: 12, right: 16, fontSize: 11, color: colors.textMuted, fontWeight: '600' },
+  // Antes: position absolute (sobrepunha o rótulo em cards estreitos). Agora fica no fluxo, abaixo do rótulo.
+  statSubValueRight: { marginTop: 4, fontSize: 11, color: colors.textMuted, fontWeight: '600' },
 
   aulasList: { gap: 8 },
   aulaDashboardCard: { flexDirection: 'row', backgroundColor: colors.surfaceLight, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
@@ -458,9 +412,5 @@ const styles = StyleSheet.create({
   emptyStateText: { marginTop: 16, color: colors.textMuted, textAlign: 'center', fontSize: 14, lineHeight: 22 },
 
   progressChartContainer: { alignItems: 'center', justifyContent: 'center', marginVertical: 8 },
-  progressChartLabelContainer: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  progressChartPercentage: { fontSize: 32, fontWeight: 'bold', color: colors.concluida },
-  progressChartSubtext: { fontSize: 11, color: colors.textMuted, marginTop: 4, fontWeight: '500' },
-  barChartWrapper: { alignItems: 'center', marginTop: 8, overflow: 'hidden' },
-  chartStyle: { borderRadius: 12, paddingRight: 0 }
+  barChartWrapper: { marginTop: 8, width: '100%' },
 });

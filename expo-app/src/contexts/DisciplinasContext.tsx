@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useMemo, ReactNode, useEffect } from 'react';
+import { aplicarImportacao, ItemImportacao, ResultadoImportacao } from '../utils/importarHistorico';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Disciplina, DisciplinaNode, StatusDisciplina, AtividadesComplementares, AvaliacoesPorDisciplina, Avaliacao, AvaliacaoTipo } from '../types';
 
@@ -54,6 +55,7 @@ interface DisciplinasContextData {
   obterNotaMedia: (disciplinaId: string) => string | null;
   updateDisciplinaData: (id: string, data: Partial<Pick<Disciplina, 'notaFinal' | 'periodoAprovacao' | 'reprovacoes'>>) => void;
   recarregarDados: () => Promise<void>;
+  aplicarHistorico: (itens: ItemImportacao[]) => ResultadoImportacao;
 }
 
 const DisciplinasContext = createContext<DisciplinasContextData | undefined>(undefined);
@@ -287,6 +289,13 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
       throw error;
     }
   }, [atualizarTodasDisciplinas]);
+
+  // IMPORTAR HISTÓRICO DO PORTAL (merge: não sobrescreve notas já lançadas)
+  const aplicarHistorico = useCallback((itens: ItemImportacao[]): ResultadoImportacao => {
+    const r = aplicarImportacao(disciplinas, itens);
+    setDisciplinas(atualizarTodasDisciplinas(r.disciplinas));
+    return r;
+  }, [disciplinas, atualizarTodasDisciplinas]);
 
   // RESETAR GRADE
   const resetarGrade = useCallback(() => {
@@ -538,6 +547,7 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
         editAvaliacao,
         updateDisciplinaData,
         recarregarDados: carregarDados,
+        aplicarHistorico,
       }}
     >
       {children}

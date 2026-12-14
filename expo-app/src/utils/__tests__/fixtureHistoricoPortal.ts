@@ -1,0 +1,76 @@
+// Linhas do histórico do portal: Ano/Sem | Período | Disciplina | CH | Faltas | Média | Situação.
+// Faltas são fictícias (0) exceto onde indicado; só servem para testar a ambiguidade do formato colado "grudado".
+export const LINHAS: [string, string, string, number, number, string, string][] = [
+  ['2022/2', '1', 'Algoritmos e Estruturas de Dados I', 72, 0, '71,0', 'Aprovado'],
+  ['2022/2', '1', 'Cálculo Integral e Diferencial I', 108, 0, '20,0', 'Reprovado por Nota'],
+  ['2022/2', '1', 'Geometria Analítica e Álgebra Linear', 72, 0, '70,0', 'Aprovado'],
+  ['2022/2', '1', 'Sistemas Digitais', 54, 0, '80,0', 'Aprovado'],
+  ['2022/2', '1', 'Introdução à Engenharia de Sistemas', 36, 0, '89,0', 'Aprovado'],
+  ['2022/2', '1', 'Projeto Orientado em Humanidades I', 36, 0, '100,0', 'Aprovado'],
+  ['2023/1', '2', 'Algoritmos e Estruturas de Dados II', 72, 0, '70,0', 'Aprovado'],
+  ['2023/1', '2', 'Circuitos Elétricos I', 36, 0, '82,0', 'Aprovado'],
+  ['2023/1', '2', 'Banco de Dados', 72, 0, '85,0', 'Aprovado'],
+  ['2023/1', '2', 'Laboratório de Sistemas Digitais', 36, 0, '96,0', 'Aprovado'],
+  ['2023/1', '2', 'Tópicos Especiais em Engenharia de Sistemas I', 72, 0, '87,0', 'Aprovado'],
+  ['2023/2', '3', 'Cálculo Integral e Diferencial I', 108, 10, '73,0', 'Aprovado'],
+  ['2023/2', '3', 'Economia para Engenheiros', 36, 0, '79,0', 'Aprovado'],
+  ['2023/2', '3', 'Tópicos Especiais em Engenharia de Sistemas III', 72, 0, '78,0', 'Aprovado'],
+  ['2023/2', '3', 'Gestão de Recursos Humanos', 72, 0, '95,0', 'Aprovado'],
+  ['2023/2', '3', 'Algoritmos e Estruturas de Dados III', 72, 0, '89,0', 'Aprovado'],
+  ['2023/2', '3', 'Iniciação Filosófica', 36, 0, '89,0', 'Aprovado'],
+  ['2023/2', '3', 'Técnicas de Elaboração de Trabalhos Acadêmicos', 36, 0, '0,0', 'Reprovado por Falta'],
+  ['2024/1', '4', 'Cálculo Integral e Diferencial II', 72, 0, '71,0', 'Aprovado'],
+  ['2024/1', '4', 'Fundamentos de Mecânica', 72, 0, '80,0', 'Aprovado'],
+  ['2024/1', '4', 'Laboratório de Circuitos Elétricos', 36, 0, '85,0', 'Aprovado'],
+  ['2024/1', '4', 'Comunicação de Dados I', 72, 0, '14,0', 'Reprovado por Falta'],
+  ['2024/1', '4', 'Tópicos Especiais em Engenharia de Sistemas II', 72, 0, '40,0', 'Reprovado por Nota'],
+  ['2024/2', '5', 'Cálculo Integral e Diferencial III', 72, 0, '3,0', 'Reprovado por Falta'],
+  ['2024/2', '5', 'Equações Diferenciais A', 72, 0, '60,0', 'Reprovado por Nota'],
+  ['2024/2', '5', 'Fund. Mecânica dos Sólidos e Fluidos', 36, 0, '82,0', 'Aprovado'],
+  ['2024/2', '5', 'Fundamentos de Eletromagnetismo', 72, 0, '90,0', 'Aprovado'],
+  ['2024/2', '5', 'Análise Numérica', 72, 0, '80,0', 'Aprovado'],
+  ['2024/2', '5', 'Projeto Orientado em Humanidades II', 36, 0, '87,0', 'Aprovado'],
+  ['2025/1', '6', 'Programação Orientada a Objetos', 72, 0, '72,0', 'Aprovado'],
+  ['2025/1', '6', 'Circuitos Elétricos II', 72, 0, '73,0', 'Aprovado'],
+  ['2025/1', '6', 'Estatística e Probabilidade', 72, 0, '20,0', 'Reprovado por Falta'],
+  ['2025/1', '6', 'Fundamentos de Termodinâmica', 36, 0, '83,0', 'Aprovado'],
+  ['2025/1', '6', 'Otimização Não Linear', 36, 0, '88,0', 'Aprovado'],
+  ['2025/1', '6', 'Comunicação de Dados I', 72, 0, '42,0', 'Reprovado por Nota'],
+  ['2025/1', '6', 'Téc. Elaboração de Trabalhos Acadêmicos', 36, 0, '95,0', 'Aprovado'],
+  ['2025/2', '7', 'Equações Diferenciais A', 72, 0, '72,0', 'Aprovado'],
+  ['2025/2', '7', 'Eletrônica', 72, 0, '0,0', 'Reprovado por Nota'],
+  ['2025/2', '7', 'Projeto Assistido por Computador', 72, 0, '84,0', 'Aprovado'],
+  ['2025/2', '7', 'Acionamentos Elétricos', 72, 0, '87,0', 'Aprovado'],
+  ['2026/1', '8', 'Gestão da Qualidade', 72, 0, '90,0', 'Aprovado'],
+  ['2026/1', '8', 'Estatística e Probabilidade', 72, 0, '17,0', 'Reprovado por Nota'],
+  ['2026/1', '8', 'Equações Diferenciais B', 72, 0, '79,0', 'Aprovado'],
+  ['2026/1', '8', 'Inteligência Computacional', 72, 0, '90,0', 'Aprovado'],
+  ['2026/1', '8', 'Formação Gerencial', 72, 0, '95,0', 'Aprovado'],
+  ['2026/2', '9', 'Engenharia de Software', 72, 0, '75,0', 'Aprovado'],
+  ['2026/2', '9', 'Sinais e Sistemas', 108, 0, '93,0', 'Aprovado'],
+  ['2026/2', '9', 'Eletrônica', 72, 0, '0,0', 'Matrícula cancelada'],
+  ['2026/2', '9', 'Laboratório de Eletrônica', 36, 0, '88,0', 'Aprovado'],
+  ['2026/2', '9', 'Sistemas Distribuídos II', 72, 0, '100,0', 'Aprovado'],
+  ['2026/2', '9', 'Confiabilidade', 72, 0, '78,0', 'Aprovado'],
+  ['2026/2', '9', 'Comunicação de Dados II', 72, 0, '69,0', 'Aprovado'],
+  ['2026/2', '9', 'Sistemas Especialistas', 72, 0, '73,0', 'Aprovado'],
+];
+
+/** Formato copiado do portal com tabulações. */
+export const TEXTO_TSV = LINHAS.map(l => l.join('\t')).join('\n');
+
+/** Formato "grudado" (sem separadores), como aparece ao colar a tabela achatada. */
+export const TEXTO_GRUDADO = LINHAS.map(l => `${l[0]}${l[1]}${l[2]}${l[3]}${l[4]}${l[5]}${l[6]}`).join('\n');
+
+// Mapeamento oráculo (nome do histórico → id da grade de Engenharia de Sistemas), vindo do seed validado com o portal.
+export const ESPERADO_ID_POR_LINHA: (string | null)[] = [
+  'aed1', 'calc1', 'gaal', 'sist_dig', 'intro_eng', 'proj_hum1',
+  'aed2', 'circ_elet1', 'bd', 'lab_sist_dig', 'tees1',
+  'calc1', 'econ_eng', 'tees3', 'gest_rh', 'aed3', 'inic_filo', 'teta',
+  'calc2', 'fund_mec', 'lab_circ_elet', 'com_dados1', 'tees2',
+  'calc3', 'eq_dif_a', 'fund_mec_sol', 'fund_eletromag', 'analise_num', 'proj_hum2',
+  'poo', 'circ_elet2', 'estat_prob', 'fund_termo', 'otim_nao_linear', 'com_dados1', 'teta',
+  'eq_dif_a', 'eletronica', 'pac', 'acion_elet',
+  'gest_qual', 'estat_prob', 'eq_dif_b', 'intel_comp', 'form_ger',
+  'eng_soft', 'sin_sist', 'eletronica', 'lab_eletronica', 'sist_dist', 'confiabilidade', 'com_dados2', 'sist_esp',
+];

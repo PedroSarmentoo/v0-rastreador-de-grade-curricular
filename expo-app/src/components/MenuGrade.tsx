@@ -6,7 +6,10 @@ import { UploadCloud, Share, Download, RefreshCw, Info, BookOpen } from 'lucide-
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
-import * as XLSX from 'xlsx';
+import type { WorkBook } from 'xlsx';
+
+// xlsx é pesado: carregado só quando o usuário importa/exporta uma planilha (code splitting)
+const carregarXlsx = () => import('xlsx');
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { colors } from '../theme/colors';
 
@@ -19,6 +22,7 @@ const MODELO_XLSX_DATA = [
 
 const exportarArquivoXlsx = async (dados: any[], nomeArquivo: string, mensagemSucesso: string) => {
   try {
+    const XLSX = await carregarXlsx();
     const ws = XLSX.utils.json_to_sheet(dados);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Grade');
@@ -96,7 +100,7 @@ export function MenuGrade() {
     await exportarArquivoXlsx(MODELO_XLSX_DATA, 'modelo_grade.xlsx', 'O modelo foi salvo no seu dispositivo!');
   };
 
-  const parseWorkbook = (wb: XLSX.WorkBook): any[] => {
+  const parseWorkbook = (wb: WorkBook, XLSX: typeof import('xlsx')): any[] => {
     const ws = wb.Sheets[wb.SheetNames[0]];
     const data = XLSX.utils.sheet_to_json<any>(ws);
     
@@ -131,7 +135,8 @@ export function MenuGrade() {
           throw new Error('Por favor, selecione um arquivo válido no formato Excel (.xlsx ou .xls)');
         }
 
-        let wb: XLSX.WorkBook;
+        const XLSX = await carregarXlsx();
+        let wb: WorkBook;
 
         if (Platform.OS === 'web') {
           let buffer: ArrayBuffer;
@@ -147,7 +152,7 @@ export function MenuGrade() {
           wb = XLSX.read(base64, { type: 'base64' });
         }
 
-        const gradeParseada = parseWorkbook(wb);
+        const gradeParseada = parseWorkbook(wb, XLSX);
         
         const ok = await feedback.confirm({
           title: 'Substituir grade atual?',

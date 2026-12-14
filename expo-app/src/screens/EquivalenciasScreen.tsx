@@ -6,6 +6,8 @@ import { useLayout } from '../theme/layout';
 import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { equivalenciasDados, GrupoEquivalencia } from '../data/equivalencias';
+import { Disciplina } from '../types';
+import { acharDisciplinaPorNome } from '../utils/importarHistorico';
 
 if (Platform.OS === 'android') {
   if (UIManager.setLayoutAnimationEnabledExperimental) {
@@ -13,8 +15,40 @@ if (Platform.OS === 'android') {
   }
 }
 
-function EquivalenciaItem({ grupo }: { grupo: GrupoEquivalencia }) {
+function getStatusBadge(disc: Disciplina): { label: string; color: string; bg: string } {
+  switch (disc.status) {
+    case 'concluida':
+      return {
+        label: disc.notaFinal !== undefined ? `Concluída · nota ${disc.notaFinal}` : 'Concluída',
+        color: colors.concluida,
+        bg: colors.concluidaBg,
+      };
+    case 'cursando':
+      return {
+        label: 'Cursando',
+        color: colors.cursando,
+        bg: colors.cursandoBg,
+      };
+    case 'disponivel':
+      return {
+        label: 'Disponível',
+        color: colors.disponivel,
+        bg: colors.disponivelBg,
+      };
+    case 'bloqueada':
+      return {
+        label: 'Bloqueada',
+        color: colors.bloqueada,
+        bg: colors.bloqueadaBg,
+      };
+  }
+}
+
+// function EquivalenciaItem({ grupo }: { grupo: GrupoEquivalencia }) {
+function EquivalenciaItem({ grupo, disc }: { grupo: GrupoEquivalencia; disc?: Disciplina }) {
   const [expanded, setExpanded] = useState(false);
+  const isConcluida = disc?.status === 'concluida';
+  const statusBadge = disc ? getStatusBadge(disc) : null;
 
   const toggleExpand = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -22,7 +56,8 @@ function EquivalenciaItem({ grupo }: { grupo: GrupoEquivalencia }) {
   };
 
   return (
-    <View style={styles.card}>
+    // <View style={styles.card}>
+    <View style={[styles.card, isConcluida && styles.cardConcluida]}>
       <TouchableOpacity style={styles.cardHeader} onPress={toggleExpand} activeOpacity={0.7}>
         <View style={styles.cardHeaderLeft}>
           <Text style={styles.origemNome}>{grupo.disciplinaOrigem}</Text>
@@ -35,6 +70,13 @@ function EquivalenciaItem({ grupo }: { grupo: GrupoEquivalencia }) {
               <BookOpen size={12} color={colors.textMuted} />
               <Text style={styles.metaText}>{grupo.periodoOrigem} Período</Text>
             </View>
+            {statusBadge && (
+              <View style={[styles.statusBadge, { backgroundColor: statusBadge.bg }]}>
+                <Text style={[styles.statusBadgeText, { color: statusBadge.color }]}>
+                  {statusBadge.label}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
         <View style={styles.expandIcon}>
@@ -44,7 +86,12 @@ function EquivalenciaItem({ grupo }: { grupo: GrupoEquivalencia }) {
 
       {expanded && (
         <View style={styles.expandedContent}>
-          <Text style={styles.opcoesTitle}>Você pode cursar em outros cursos:</Text>
+          {/* <Text style={styles.opcoesTitle}>Você pode cursar em outros cursos:</Text> */}
+          <Text style={styles.opcoesTitle}>
+            {isConcluida
+              ? 'Você já concluiu esta disciplina. Opções em outros cursos (caso precise):'
+              : 'Você pode cursar em outros cursos:'}
+          </Text>
           {grupo.opcoes.map((opcao, idx) => (
             <View key={idx} style={styles.opcaoItem}>
               <View style={styles.opcaoMain}>
@@ -67,28 +114,49 @@ function EquivalenciaItem({ grupo }: { grupo: GrupoEquivalencia }) {
 export function EquivalenciasScreen() {
   const { isDesktop, pagePadding } = useLayout();
   const [busca, setBusca] = useState('');
-  const { nomeCurso } = useDisciplinas();
+  const [soPendentes, setSoPendentes] = useState(false);
+  // const { nomeCurso } = useDisciplinas();
+  const { nomeCurso, disciplinas } = useDisciplinas();
 
-  if (nomeCurso !== 'Engenharia de Sistemas') {
-    return (
-      <SafeAreaView style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 20 }]} edges={['top']}>
-        <BookOpen size={48} color={colors.textMuted} style={{ marginBottom: 16 }} />
-        <Text style={[styles.title, { textAlign: 'center' }]}>Recurso Indisponível</Text>
-        <Text style={[styles.subtitle, { textAlign: 'center' }]}>
-          A tabela de equivalências está disponível no momento apenas para o curso de Engenharia de Sistemas.
-        </Text>
-      </SafeAreaView>
-    );
-  }
+  // Retorno antecipado movido para depois dos hooks para respeitar as regras de hooks do React:
+  // if (nomeCurso !== 'Engenharia de Sistemas') { return (...); }
+
+  const mapaDisciplinas = useMemo(() => {
+    const mapa = new Map<string, Disciplina | undefined>();
+    equivalenciasDados.forEach(grupo => {
+      const id = acharDisciplinaPorNome(grupo.disciplinaOrigem, disciplinas);
+      const disc = id ? disciplinas.find(d => d.id === id) : undefined;
+      mapa.set(grupo.id, disc);
+    });
+    return mapa;
+  }, [disciplinas]);
+
+  const resumoConcluidas = useMemo(() => {
+    let concluidas = 0;
+    let totalCorrespondentes = 0;
+    mapaDisciplinas.forEach(disc => {
+      if (disc) {
+        totalCorrespondentes += 1;
+        if (disc.status === 'concluida') {
+          concluidas += 1;
+        }
+      }
+    });
+    return { concluidas, totalCorrespondentes };
+  }, [mapaDisciplinas]);
 
   const dadosFiltradosAgrupados = useMemo(() => {
     let dados = equivalenciasDados;
     if (busca) {
       const term = busca.toLowerCase();
-      dados = equivalenciasDados.filter(grupo => 
+      // dados = equivalenciasDados.filter(grupo =>
+      dados = dados.filter(grupo =>
         grupo.disciplinaOrigem.toLowerCase().includes(term) ||
         grupo.opcoes.some(op => op.nome.toLowerCase().includes(term) || op.curso.toLowerCase().includes(term))
       );
+    }
+    if (soPendentes) {
+      dados = dados.filter(grupo => mapaDisciplinas.get(grupo.id)?.status !== 'concluida');
     }
 
     const gruposMap = new Map<string, GrupoEquivalencia[]>();
@@ -112,7 +180,20 @@ export function EquivalenciasScreen() {
     });
 
     return secoes;
-  }, [busca]);
+  // }, [busca]);
+  }, [busca, soPendentes, mapaDisciplinas]);
+
+  if (nomeCurso !== 'Engenharia de Sistemas') {
+    return (
+      <SafeAreaView style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 20 }]} edges={['top']}>
+        <BookOpen size={48} color={colors.textMuted} style={{ marginBottom: 16 }} />
+        <Text style={[styles.title, { textAlign: 'center' }]}>Recurso Indisponível</Text>
+        <Text style={[styles.subtitle, { textAlign: 'center' }]}>
+          A tabela de equivalências está disponível no momento apenas para o curso de Engenharia de Sistemas.
+        </Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -130,12 +211,34 @@ export function EquivalenciasScreen() {
             onChangeText={setBusca}
           />
         </View>
+
+        <View style={styles.filterRow}>
+          <TouchableOpacity
+            style={[styles.filterChip, soPendentes && styles.filterChipActive]}
+            onPress={() => setSoPendentes(prev => !prev)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityState={{ selected: soPendentes }}
+            accessibilityLabel="Mostrar só disciplinas pendentes"
+          >
+            <Text style={[styles.filterChipText, soPendentes && styles.filterChipTextActive]}>
+              Só pendentes
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <Text style={styles.resumoText}>
+          {resumoConcluidas.concluidas} de {resumoConcluidas.totalCorrespondentes} disciplinas já concluídas na sua grade.
+        </Text>
       </View>
 
       <SectionList
         sections={dadosFiltradosAgrupados}
         keyExtractor={item => item.id}
-        renderItem={({ item }) => <EquivalenciaItem grupo={item} />}
+        // renderItem={({ item }) => <EquivalenciaItem grupo={item} />}
+        renderItem={({ item }) => (
+          <EquivalenciaItem grupo={item} disc={mapaDisciplinas.get(item.id)} />
+        )}
         renderSectionHeader={({ section: { title } }) => (
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{title} Período</Text>
@@ -196,6 +299,35 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 15,
   },
+  filterRow: {
+    flexDirection: 'row',
+    marginTop: 12,
+  },
+  filterChip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    backgroundColor: colors.surfaceLight,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  filterChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  filterChipText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textMuted,
+  },
+  filterChipTextActive: {
+    color: colors.onAccent,
+  },
+  resumoText: {
+    fontSize: 12,
+    color: colors.textMuted,
+    marginTop: 8,
+  },
   listContent: {
     padding: 16,
     paddingBottom: 40,
@@ -219,6 +351,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     overflow: 'hidden',
   },
+  cardConcluida: {
+    opacity: 0.7,
+  },
   cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -236,7 +371,18 @@ const styles = StyleSheet.create({
   },
   origemMeta: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     gap: 12,
+  },
+  statusBadge: {
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+  },
+  statusBadgeText: {
+    fontSize: 11,
+    fontWeight: 'bold',
   },
   metaBadge: {
     flexDirection: 'row',
