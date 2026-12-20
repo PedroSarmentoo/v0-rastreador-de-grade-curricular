@@ -7,17 +7,15 @@ import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 
 import { AproveitamentoModal } from './modals/AproveitamentoModal';
-import { NotasParciaisModal } from './modals/NotasParciaisModal';
-import { GraduationCap, Calculator } from 'lucide-react-native';
+import { GraduationCap } from 'lucide-react-native';
 
 interface Props {
   disciplina: Disciplina;
 }
 
 export function DisciplinaCard({ disciplina }: Props) {
-  const { toggleDisciplina, disciplinas, avaliacoes } = useDisciplinas();
+  const { toggleDisciplina, disciplinas } = useDisciplinas();
   const [aproveitamentoVisible, setAproveitamentoVisible] = useState(false);
-  const [parciaisVisible, setParciaisVisible] = useState(false);
   const { id, nome, status, preRequisitos, notaFinal, reprovacoes, cargaHoraria } = disciplina;
   const cardPop = usePopOnChange(status, 1.025);
   const iconPop = usePopOnChange(status, 1.35);
@@ -122,24 +120,6 @@ export function DisciplinaCard({ disciplina }: Props) {
 
         {status !== 'bloqueada' && (
           <View style={styles.actionsContainer}>
-            {status === 'cursando' && (
-              <TouchableOpacity
-                style={styles.actionButton}
-                accessibilityRole="button"
-                accessibilityLabel={`Notas parciais de ${nome}`}
-                onPress={(e) => {
-                  e.stopPropagation();
-                  setParciaisVisible(true);
-                }}
-              >
-                <Calculator size={16} color={getIconColor()} />
-                {(avaliacoes[id]?.length ?? 0) > 0 && (
-                  <View style={styles.badgeProvas}>
-                    <Text style={styles.badgeProvasText}>{avaliacoes[id].length}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-            )}
             <TouchableOpacity 
               style={styles.actionButton}
               accessibilityRole="button"
@@ -165,11 +145,6 @@ export function DisciplinaCard({ disciplina }: Props) {
 
 
 
-      <NotasParciaisModal
-        visible={parciaisVisible}
-        disciplina={disciplina}
-        onClose={() => setParciaisVisible(false)}
-      />
       <AproveitamentoModal
         visible={aproveitamentoVisible}
         disciplina={disciplina}
@@ -193,7 +168,5 @@ const styles = StyleSheet.create({
   cargaHorariaText: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   actionsContainer: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   actionButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 6, paddingHorizontal: 8, borderRadius: 8, backgroundColor: colors.surfaceHover, minWidth: 32, minHeight: 32 },
-  badgeProvas: { position: 'absolute', top: -6, right: -6, backgroundColor: colors.primary, borderRadius: 10, width: 16, height: 16, alignItems: 'center', justifyContent: 'center' },
-  badgeAproveitamento: { position: 'absolute', top: -4, right: -4, backgroundColor: colors.primary, borderRadius: 8, padding: 2 },
-  badgeProvasText: { color: colors.background, fontSize: 9, fontWeight: 'bold' }
+  badgeAproveitamento: { position: 'absolute', top: -4, right: -4, backgroundColor: colors.primary, borderRadius: 8, padding: 2 }
 });

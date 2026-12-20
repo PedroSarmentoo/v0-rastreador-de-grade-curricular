@@ -43,11 +43,3 @@ export function notaNecessariaNaFinal(notaParcial: number, periodo?: string | nu
   if (notaParcial >= media) return null;
   return (3 * media - notaParcial) / 2;
 }
-
-/** Texto curto explicando a regra, para mostrar na interface. */
-export function descricaoRegra(periodo?: string | null): string {
-  const media = getMediaAprovacao(periodo);
-  return media === MEDIA_ATUAL
-    ? `Média para aprovação: ${MEDIA_ATUAL} (regra vigente desde ${PERIODO_INICIO_MEDIA_ATUAL}).`
-    : `Média para aprovação: ${MEDIA_ANTIGA} (regra anterior a ${PERIODO_INICIO_MEDIA_ATUAL}).`;
-}
