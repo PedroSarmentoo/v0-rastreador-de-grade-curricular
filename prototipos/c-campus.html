@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo C — Campus Editorial</title>
+<style>
+  :root{--bg:#f6f1e7;--paper:#fffdf8;--ink:#1d2433;--muted:#6b7280;--line:#e4dccb;--brand:#1f4d3f;
+    --ok:#2f9e6b;--okbg:#dff3e8;--run:#d98a00;--runbg:#fdecc8;--avail:#2f6fdb;--availbg:#dde8fb;--lock:#8a8577;--lockbg:#ece7da}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:"Inter","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;min-height:100vh}
+  .serif{font-family:Georgia,"Source Serif Pro","Times New Roman",serif}
+  header{background:var(--brand);color:#fff;padding:0 32px}
+  .hin{max-width:1240px;margin:auto;display:flex;align-items:center;gap:32px;height:64px}
+  .brand{font-size:22px;font-weight:700}
+  .brand em{font-style:normal;color:#9be3c0}
+  nav{display:flex;gap:2px;flex:1;height:100%}
+  nav button{background:none;border:0;color:#ffffffb3;font:inherit;font-weight:500;padding:0 16px;cursor:pointer;border-bottom:3px solid transparent;height:100%}
+  nav button:hover{color:#fff}
+  nav button.on{color:#fff;border-color:#9be3c0}
+  .who{font-size:13px;color:#ffffffcc}
+  .wrap{max-width:1240px;margin:auto;padding:36px 32px 100px}
+  .view{display:none}.view.on{display:block}
+  .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;color:var(--muted);font-weight:600}
+  h1{font-size:40px;line-height:1.1;margin:6px 0 6px;font-weight:700;letter-spacing:-.01em}
+  .lead{color:var(--muted);font-size:16px;margin-bottom:28px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:var(--paper);border-radius:6px}
+  .stat{padding:22px 24px;border-right:1px solid var(--line)}
+  .stat:last-child{border:0}
+  .stat .v{font-size:44px;font-weight:700;line-height:1}
+  .stat .l{margin-top:8px;color:var(--muted);font-size:13px}
+  .stat .bar{height:5px;background:var(--line);margin-top:14px;border-radius:9px;overflow:hidden}
+  .stat .bar i{display:block;height:100%;background:var(--brand)}
+  .cols{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;margin-top:36px}
+  h2{font-size:22px;margin-bottom:14px;font-weight:700}
+  .paper{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:22px}
+  .next{display:flex;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+  .next:first-child{border:0;padding-top:0}
+  .num{width:44px;height:44px;border-radius:50%;background:var(--runbg);color:var(--run);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+  .next b{display:block}.next small{color:var(--muted)}
+  .timeline{position:relative;padding-left:22px}
+  .timeline::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tl{position:relative;padding-bottom:18px}
+  .tl::before{content:"";position:absolute;left:-22px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid var(--paper)}
+  .tl b{display:block}.tl small{color:var(--muted)}
+  /* grade em "caderno": colunas por semestre, linhas finas */
+  .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start}
+  .sem{background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .sem h3{padding:14px 16px;background:#f1ead9;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;font-size:17px}
+  .sem h3 small{font-family:Inter,sans-serif;font-size:12px;color:var(--muted);font-weight:500}
+  .d{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;cursor:pointer;transition:background .12s}
+  .d:last-child{border:0}
+  .d:hover{background:#faf5e8}
+  .d .ck{width:18px;height:18px;border-radius:5px;flex:none;margin-top:1px;display:grid;place-items:center;font-size:11px;font-weight:800;border:2px solid var(--c);color:#fff;background:var(--bg0,transparent)}
+  .d.concluida .ck{background:var(--c)}
+  .d .t{flex:1;line-height:1.3}
+  .d .t small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+  .d .n{font-weight:700;font-size:15px}
+  .chip{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg0);color:var(--c);white-space:nowrap}
+  .d.bloqueada .t{color:var(--muted)}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  @media(max-width:1000px){.board{grid-template-columns:1fr 1fr}}
+  @media(max-width:700px){
+    header{padding:0 14px}.hin{gap:12px}.who{display:none}.brand{font-size:18px}
+    nav{overflow-x:auto}nav button{padding:0 11px;white-space:nowrap}
+    .wrap{padding:24px 16px 60px}h1{font-size:30px}
+    .stats{grid-template-columns:1fr 1fr}.stat{border-bottom:1px solid var(--line)}.stat .v{font-size:34px}
+    .cols,.board{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header><div class="hin"><div class="brand serif">Uni<em>Grade</em></div><nav id="nav"></nav><div class="who">Pedro · SI</div></div></header>
+<div class="wrap">
+  <section class="view on" id="home">
+    <div class="eyebrow">Semestre 2026.2 · Sistemas de Informação</div>
+    <h1 class="serif">Bom dia, Pedro.</h1>
+    <p class="lead" id="lead"></p>
+    <div class="stats" id="stats"></div>
+    <div class="cols">
+      <div><h2 class="serif">Em andamento</h2><div class="paper" id="cur"></div></div>
+      <div><h2 class="serif">Sua trajetória</h2><div class="paper"><div class="timeline" id="tl"></div></div></div>
+    </div>
+  </section>
+  <section class="view" id="grade">
+    <div class="eyebrow">Matriz curricular</div>
+    <h1 class="serif">Grade curricular</h1>
+    <p class="lead">Marque o que você já cursou e veja o que destrava.</p>
+    <div class="legend" id="legend"></div>
+    <div class="board" id="board"></div>
+  </section>
+  <section class="view" id="acc"><h1 class="serif">Atividades ACC</h1><p class="lead">Tela de exemplo — fora do escopo deste protótipo.</p></section>
+  <section class="view" id="eq"><h1 class="serif">Equivalências</h1><p class="lead">Tela de exemplo — fora do escopo deste protótipo.</p></section>
+  <section class="view" id="cfg"><h1 class="serif">Ajustes</h1><p class="lead">Tela de exemplo — fora do escopo deste protótipo.</p></section>
+</div>
+<script src="data.js"></script>
+<script>
+const S=stats();
+const C={concluida:['--ok','--okbg'],cursando:['--run','--runbg'],disponivel:['--avail','--availbg'],bloqueada:['--lock','--lockbg']};
+const sty=k=>`--c:var(${C[k][0]});--bg0:var(${C[k][1]})`;
+const T=[['home','Início'],['grade','Grade'],['acc','Atividades ACC'],['eq','Equivalências'],['cfg','Ajustes']];
+const nav=document.getElementById('nav');
+nav.innerHTML=T.map(([k,l],i)=>`<button class="${i?'':'on'}" data-v="${k}">${l}</button>`).join('');
+nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{nav.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v))});
+document.getElementById('lead').textContent=`Você concluiu ${S.concluidas} de ${S.total} disciplinas e está cursando ${S.cursando} neste semestre.`;
+const st=(v,l,bar)=>`<div class="stat"><div class="v serif">${v}</div><div class="l">${l}</div>${bar!=null?`<div class="bar"><i style="width:${bar}%"></i></div>`:''}</div>`;
+document.getElementById('stats').innerHTML=st(S.pct+'%','do curso concluído',S.pct)+st(S.cr,'CR acumulado (ponderado)',+S.cr)+st(S.horas+'h','de '+S.horasTotal+'h cumpridas',S.horas/S.horasTotal*100)+st(S.acc+'h','de '+S.accMeta+'h em ACC',S.acc/S.accMeta*100);
+document.getElementById('cur').innerHTML=DISC.filter(d=>d.st==='cursando').map(d=>`<div class="next"><div class="num serif">${d.s}º</div><div><b>${d.n}</b><small>${d.ch}h${d.pre?' · pré-req.: '+d.pre.map(nomeDisc).join(', '):''}</small></div></div>`).join('');
+const med=s=>{const a=DISC.filter(d=>d.s===s&&d.nota!=null);return a.length?(a.reduce((x,d)=>x+d.nota*d.ch,0)/a.reduce((x,d)=>x+d.ch,0)).toFixed(1):null};
+document.getElementById('tl').innerHTML=[1,2,3,4].map(s=>{const m=med(s),l=DISC.filter(d=>d.s===s),c=l.filter(d=>d.st==='concluida').length;
+ const k=c===l.length?'concluida':c>0||l.some(d=>d.st==='cursando')?'cursando':'bloqueada';
+ return `<div class="tl" style="--c:var(${C[k][0]})"><b>${s}º semestre</b><small>${m?'Média '+m+' · ':''}${c}/${l.length} concluídas</small></div>`}).join('');
+document.getElementById('legend').innerHTML=Object.keys(C).map(k=>`<span class="chip" style="${sty(k)}">${STATUS_LABEL[k]}</span>`).join('');
+document.getElementById('board').innerHTML=[1,2,3,4].map(s=>{const l=DISC.filter(d=>d.s===s),c=l.filter(d=>d.st==='concluida').length;
+ return `<div class="sem"><h3 class="serif">${s}º semestre<small>${c}/${l.length}</small></h3>${l.map(d=>`<div class="d ${d.st}" style="${sty(d.st)}" title="${d.pre?'Pré-requisitos: '+d.pre.map(nomeDisc).join(', '):'Sem pré-requisitos'}"><span class="ck">${d.st==='concluida'?'✓':''}</span><div class="t">${d.n}<small>${d.ch}h · <span class="chip">${STATUS_LABEL[d.st]}</span></small></div>${d.nota!=null?`<span class="n serif">${d.nota}</span>`:''}</div>`).join('')}</div>`}).join('');
+</script>
+</body>
+</html>

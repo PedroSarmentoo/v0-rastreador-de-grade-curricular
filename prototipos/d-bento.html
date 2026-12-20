@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo D — Bento</title>
+<style>
+  :root{--bg:#eef0f6;--ink:#14161f;--mut:#6a6f85;--ok:#1fb66f;--run:#f59e0b;--av:#3b82f6;--lk:#9aa0b8}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:"Inter","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:20px;font-size:14px}
+  .app{max-width:1280px;margin:auto}
+  .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}.logo b{color:#6d5efc}
+  .seg{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:0 1px 3px #0001}
+  .seg button{border:0;background:none;padding:8px 16px;border-radius:999px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
+  .seg button.on{background:var(--ink);color:#fff}
+  .view{display:none}.view.on{display:block}
+  .bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:120px;gap:14px}
+  .tile{border-radius:28px;padding:22px;background:#fff;position:relative;overflow:hidden;box-shadow:0 1px 2px #0001;transition:transform .2s}
+  .tile:hover{transform:translateY(-3px)}
+  .tile .k{font-size:13px;font-weight:600;opacity:.7}
+  .tile .big{font-size:54px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:6px}
+  .t-hero{grid-column:span 3;grid-row:span 2;background:#6d5efc;color:#fff}
+  .t-hero .big{font-size:96px;margin-top:14px}
+  .t-hero p{margin-top:12px;max-width:260px;opacity:.85;font-size:15px;line-height:1.4}
+  .blob{position:absolute;right:-40px;bottom:-40px;width:240px;height:240px;border-radius:50%;background:#ffffff22}
+  .blob.b2{right:70px;bottom:-110px;width:160px;height:160px;background:#ffffff18}
+  .t-cr{grid-column:span 1;grid-row:span 2;background:#ffe27a}
+  .t-cr .big{font-size:44px}
+  .t-h{grid-column:span 2;background:#c9f5df}
+  .t-acc{grid-column:span 2;background:#ffd4e2}
+  .mini{height:8px;border-radius:9px;background:#0002;margin-top:14px;overflow:hidden}.mini i{display:block;height:100%;background:var(--ink);border-radius:9px}
+  .t-now{grid-column:span 3;grid-row:span 2}
+  .t-sem{grid-column:span 3;grid-row:span 2}
+  .now{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #0001}
+  .now:first-of-type{border:0}
+  .now i{width:10px;height:10px;border-radius:50%;background:var(--run)}
+  .now span{flex:1}.now small{color:var(--mut)}
+  .spark{display:flex;align-items:flex-end;gap:12px;height:130px;margin-top:12px}
+  .spark div{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+  .spark b{display:block;border-radius:14px;background:#6d5efc;margin-bottom:4px}
+  .spark b.e{background:#e3e5f0}
+  .tile h3{font-size:17px;font-weight:700}
+  /* grade */
+  .filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .f{border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;background:#fff;color:var(--mut)}
+  .f.on{background:var(--ink);color:#fff}
+  .gsem{margin-bottom:18px}
+  .gsem h3{font-size:15px;margin:0 4px 10px;display:flex;gap:8px;align-items:baseline}.gsem h3 small{color:var(--mut);font-weight:500}
+  .gc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .c{border-radius:22px;padding:16px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:.2s}
+  .c:hover{transform:scale(1.03) rotate(-.4deg)}
+  .c .t{font-weight:700;line-height:1.25}
+  .c .r{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600}
+  .c .nn{font-size:26px;font-weight:800;letter-spacing:-.03em}
+  .concluida{background:#c9f5df}.cursando{background:#ffe9b3}.disponivel{background:#d6e6ff}.bloqueada{background:#e3e5f0;color:#6a6f85}
+  @media(max-width:900px){.bento{grid-template-columns:repeat(2,1fr);grid-auto-rows:auto}.tile{grid-column:span 1!important;grid-row:auto!important;min-height:130px}.t-hero,.t-now,.t-sem{grid-column:span 2!important}.t-hero .big{font-size:80px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar"><div class="logo">uni<b>grade</b></div>
+    <div class="seg" id="seg"></div><div class="seg"><button class="on">👤 Pedro</button></div></div>
+  <section class="view on" id="home">
+    <div class="bento" id="bento"></div>
+  </section>
+  <section class="view" id="grade"><div class="filters" id="fl"></div><div id="gs"></div></section>
+  <section class="view" id="acc"><div class="tile"><h3>Atividades ACC</h3><p>Tela de exemplo.</p></div></section>
+  <section class="view" id="eq"><div class="tile"><h3>Equivalências</h3><p>Tela de exemplo.</p></div></section>
+  <section class="view" id="cfg"><div class="tile"><h3>Ajustes</h3><p>Tela de exemplo.</p></div></section>
+</div>
+<script src="data.js"></script>
+<script>
+const S=stats(),T=[['home','Início'],['grade','Grade'],['acc','ACC'],['eq','Equiv.'],['cfg','Ajustes']];
+const seg=document.getElementById('seg');
+seg.innerHTML=T.map(([k,l],i)=>`<button class="${i?'':'on'}" data-v="${k}">${l}</button>`).join('');
+seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v))});
+const med=s=>{const a=DISC.filter(d=>d.s===s&&d.nota!=null);return a.length?a.reduce((x,d)=>x+d.nota*d.ch,0)/a.reduce((x,d)=>x+d.ch,0):0};
+document.getElementById('bento').innerHTML=`
+ <div class="tile t-hero"><div class="k">Curso concluído</div><div class="big">${S.pct}%</div><p>${S.concluidas} de ${S.total} disciplinas. Falta pouco para virar o jogo do 4º semestre.</p><div class="blob"></div><div class="blob b2"></div></div>
+ <div class="tile t-cr"><div class="k">CR</div><div class="big">${S.cr}</div></div>
+ <div class="tile t-h"><div class="k">Horas cumpridas</div><div class="big" style="font-size:40px">${S.horas}h</div><div class="mini"><i style="width:${S.horas/S.horasTotal*100}%"></i></div></div>
+ <div class="tile t-acc"><div class="k">ACC</div><div class="big" style="font-size:40px">${S.acc}h<small style="font-size:16px;opacity:.6"> /${S.accMeta}</small></div><div class="mini"><i style="width:${S.acc/S.accMeta*100}%"></i></div></div>
+ <div class="tile t-now"><h3>Cursando agora</h3>${DISC.filter(d=>d.st==='cursando').map(d=>`<div class="now"><i></i><span>${d.n}</span><small>${d.ch}h</small></div>`).join('')}</div>
+ <div class="tile t-sem"><h3>Média por semestre</h3><div class="spark">${[1,2,3,4].map(s=>{const m=med(s);return `<div><b class="${m?'':'e'}" style="height:${m?m*1.1:8}px"></b>${m?m.toFixed(0):'—'}<br>${s}º</div>`}).join('')}</div></div>`;
+let fil='todas';
+const COLOR=['todas','concluida','cursando','disponivel','bloqueada'];
+function draw(){
+ document.getElementById('fl').innerHTML=COLOR.map(f=>`<button class="f ${f===fil?'on':''}" data-f="${f}">${f==='todas'?'Todas':STATUS_LABEL[f]}</button>`).join('');
+ document.querySelectorAll('.f').forEach(b=>b.onclick=()=>{fil=b.dataset.f;draw()});
+ document.getElementById('gs').innerHTML=[1,2,3,4].map(s=>{const l=DISC.filter(d=>d.s===s&&(fil==='todas'||d.st===fil));if(!l.length)return'';
+  return `<div class="gsem"><h3>${s}º semestre <small>${DISC.filter(d=>d.s===s&&d.st==='concluida').length}/${DISC.filter(d=>d.s===s).length}</small></h3><div class="gc">${l.map(d=>`<div class="c ${d.st}" title="${d.pre?'Pré-req.: '+d.pre.map(nomeDisc).join(', '):'Sem pré-requisitos'}"><div class="t">${d.n}</div><div class="r"><span>${STATUS_LABEL[d.st]} · ${d.ch}h</span>${d.nota!=null?`<span class="nn">${d.nota}</span>`:''}</div></div>`).join('')}</div></div>`}).join('')}
+draw();
+</script>
+</body>
+</html>

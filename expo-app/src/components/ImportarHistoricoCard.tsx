@@ -141,7 +141,7 @@ export function ImportarHistoricoCard() {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <ClipboardPaste size={20} color={colors.concluida} />
+        <ClipboardPaste size={20} color={colors.primary} />
         <Text style={styles.title}>Importar histórico do portal</Text>
       </View>
       <Text style={styles.text}>
@@ -294,7 +294,7 @@ export function ImportarHistoricoCard() {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 16,
@@ -336,10 +336,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   chipNeutral: {
-    backgroundColor: colors.disponivelBg,
-    borderColor: colors.disponivelBorder,
+    backgroundColor: 'rgba(139, 123, 255, 0.14)',
+    borderColor: 'rgba(139, 123, 255, 0.4)',
   },
-  chipNeutralText: { fontSize: 12, fontWeight: '600', color: colors.disponivel },
+  chipNeutralText: { fontSize: 12, fontWeight: '600', color: colors.primary },
   chipSuccess: {
     backgroundColor: colors.concluidaBg,
     borderColor: colors.concluidaBorder,
@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: 160,
   },
-  btnPrimary: { backgroundColor: colors.concluida },
+  btnPrimary: { backgroundColor: colors.primary },
   btnPrimaryText: { color: colors.onAccent, fontWeight: '700', fontSize: 14 },
   btnSecondary: {
     backgroundColor: colors.surfaceLight,

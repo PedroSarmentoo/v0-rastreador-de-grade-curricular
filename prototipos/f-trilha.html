@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo F — Trilha</title>
+<style>
+  :root{--bg:#06141b;--p:#0c2430;--line:#1d4152;--text:#e8f6f3;--mut:#7fa6ab;--ok:#2ee6a6;--run:#ffb547;--av:#4cc2ff;--lk:#3b5a66}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:"DM Sans","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;
+    background-image:radial-gradient(800px 400px at 80% -10%,#0f4a4a66,transparent),radial-gradient(600px 400px at 0 100%,#2a1a5a55,transparent)}
+  .layout{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+  aside{padding:26px 22px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:20px}
+  .logo{font-weight:800;font-size:20px;color:var(--ok);letter-spacing:-.02em}
+  .logo small{display:block;color:var(--mut);font-weight:500;font-size:12px;letter-spacing:0}
+  .goal{background:var(--p);border:1px solid var(--line);border-radius:20px;padding:18px;text-align:center}
+  .goal svg{width:140px;height:140px;transform:rotate(-90deg)}
+  .goal .c{margin-top:-96px;height:96px;display:grid;place-items:center;font-size:30px;font-weight:800}
+  .goal p{color:var(--mut);margin-top:14px}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kv div{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .kv b{display:block;font-size:20px}.kv span{color:var(--mut);font-size:12px}
+  .menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--mut);font:inherit;padding:10px 12px;border-radius:10px;cursor:pointer}
+  .menu button.on,.menu button:hover{background:var(--p);color:var(--text)}
+  main{padding:32px 40px 80px;overflow:hidden}
+  .view{display:none}.view.on{display:block}
+  h1{font-size:30px;letter-spacing:-.02em;margin-bottom:4px}
+  .lead{color:var(--mut);margin-bottom:28px}
+  .legend{display:flex;gap:18px;color:var(--mut);margin-bottom:24px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  /* trilha */
+  .path{position:relative;max-width:760px;margin:auto}
+  .sem{margin-bottom:10px;position:relative}
+  .shead{display:flex;align-items:center;gap:14px;margin:26px 0 18px}
+  .shead h3{font-size:13px;text-transform:uppercase;letter-spacing:.16em;color:var(--mut);font-weight:700;white-space:nowrap}
+  .shead::after{content:"";flex:1;height:1px;background:var(--line)}
+  .shead span{background:var(--p);border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--mut);font-size:12px;order:3}
+  .shead::after{order:2}
+  .node{display:flex;align-items:center;gap:16px;position:relative;margin-bottom:22px;cursor:pointer}
+  .node:nth-child(even of .node){flex-direction:row-reverse;text-align:right}
+  .orb{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:18px;color:#06141b;background:var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 22%,transparent),0 8px 26px color-mix(in srgb,var(--c) 40%,transparent);transition:.2s;position:relative;z-index:1}
+  .node:hover .orb{transform:scale(1.12)}
+  .node.bloqueada .orb{color:var(--mut);box-shadow:0 0 0 6px #ffffff08}
+  .node.cursando .orb{animation:pulse 2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--c) 10%,transparent),0 8px 26px color-mix(in srgb,var(--c) 40%,transparent)}}
+  .info{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:12px 16px;flex:0 1 420px;transition:.2s}
+  .node:hover .info{border-color:var(--c)}
+  .info b{display:block;line-height:1.25}
+  .info small{color:var(--mut)}
+  .node.bloqueada .info{opacity:.6}
+  .spine{position:absolute;left:50%;top:0;bottom:0;width:0;border-left:2px dashed var(--line)}
+  .node:not(:last-child)::after{content:"";position:absolute;left:32px;top:64px;height:22px;border-left:2px dashed var(--line)}
+  .node:nth-child(even of .node)::after{left:auto;right:32px}
+  @media(max-width:900px){
+    .layout{grid-template-columns:1fr}
+    aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;padding:16px}
+    .goal{display:none}.kv{flex:1;min-width:220px}.menu{display:flex;overflow-x:auto;width:100%}.menu button{white-space:nowrap;width:auto}
+    main{padding:22px 16px 60px}
+    .node,.node:nth-child(even of .node){flex-direction:row;text-align:left}
+    .orb{width:52px;height:52px;font-size:15px}.node:not(:last-child)::after{left:26px;top:52px}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="logo">UniGrade<small>Sistemas de Informação</small></div>
+    <div class="goal"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="58" fill="none" stroke="#1d4152" stroke-width="12"/><circle id="arc" cx="70" cy="70" r="58" fill="none" stroke="#2ee6a6" stroke-width="12" stroke-linecap="round" stroke-dasharray="364" stroke-dashoffset="364" style="transition:1.4s"/></svg><div class="c" id="pct"></div><p>rumo à formatura</p></div>
+    <div class="kv" id="kv"></div>
+    <div class="menu" id="menu"></div>
+  </aside>
+  <main>
+    <section class="view on" id="grade">
+      <h1>Sua trilha</h1><p class="lead">Do primeiro semestre à formatura — cada marco é uma disciplina.</p>
+      <div class="legend" id="legend"></div>
+      <div class="path" id="path"></div>
+    </section>
+    <section class="view" id="home"><h1>Início</h1><p class="lead">A trilha é a tela inicial nesta direção. Veja ao lado o resumo fixo com progresso, CR e horas.</p></section>
+    <section class="view" id="acc"><h1>Atividades ACC</h1><p class="lead">Tela de exemplo.</p></section>
+    <section class="view" id="eq"><h1>Equivalências</h1><p class="lead">Tela de exemplo.</p></section>
+    <section class="view" id="cfg"><h1>Ajustes</h1><p class="lead">Tela de exemplo.</p></section>
+  </main>
+</div>
+<script src="data.js"></script>
+<script>
+const S=stats(),COL={concluida:'#2ee6a6',cursando:'#ffb547',disponivel:'#4cc2ff',bloqueada:'#3b5a66'};
+document.getElementById('pct').textContent=S.pct+'%';
+setTimeout(()=>document.getElementById('arc').style.strokeDashoffset=364*(1-S.pct/100),150);
+document.getElementById('kv').innerHTML=[[S.cr,'CR'],[S.cursando,'Cursando'],[S.horas+'h','Cumpridas'],[S.acc+'h','ACC / '+S.accMeta]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+const M=[['grade','Trilha'],['home','Início'],['acc','Atividades ACC'],['eq','Equivalências'],['cfg','Ajustes']];
+const menu=document.getElementById('menu');
+menu.innerHTML=M.map(([k,l],i)=>`<button class="${i?'':'on'}" data-v="${k}">${l}</button>`).join('');
+menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{menu.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v))});
+document.getElementById('legend').innerHTML=Object.keys(COL).map(k=>`<span><i style="background:${COL[k]}"></i>${STATUS_LABEL[k]}</span>`).join('');
+document.getElementById('path').innerHTML=[1,2,3,4].map(s=>{const l=DISC.filter(d=>d.s===s);
+ return `<div class="sem"><div class="shead"><h3>${s}º semestre</h3><span>${l.filter(d=>d.st==='concluida').length}/${l.length}</span></div>${l.map(d=>`<div class="node ${d.st}" style="--c:${COL[d.st]}" title="${d.pre?'Pré-req.: '+d.pre.map(nomeDisc).join(', '):'Sem pré-requisitos'}"><div class="orb">${d.nota!=null?d.nota:d.st==='bloqueada'?'🔒':d.st==='cursando'?'▶':'○'}</div><div class="info"><b>${d.n}</b><small>${STATUS_LABEL[d.st]} · ${d.ch}h${d.pre?' · requer '+d.pre.length:''}</small></div></div>`).join('')}</div>`}).join('');
+</script>
+</body>
+</html>

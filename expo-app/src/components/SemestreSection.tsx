@@ -39,7 +39,7 @@ export function SemestreSection({ semestre, filtro = 'todas', busca = '' }: Prop
         
         <View style={[styles.headerAcoes, isDesktop && styles.headerAcoesDesktop]}>
           <Text style={styles.contador}>
-            {concluidas}/{total} concluídas
+            {concluidas}/{total}
           </Text>
           <TouchableOpacity 
             style={[
@@ -70,9 +70,9 @@ export function SemestreSection({ semestre, filtro = 'todas', busca = '' }: Prop
 
       <AnimatedProgressBar
         progress={total > 0 ? (concluidas / total) * 100 : 0}
-        color={colors.concluida}
+        color={colors.primary}
         trackColor={colors.surfaceLight}
-        height={4}
+        height={3}
         delay={baseDelay + 150}
         style={styles.progresso}
       />
@@ -107,8 +107,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   titulo: {
-    fontSize: 18,
+    fontSize: 13,
     fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
     color: colors.text,
   },
   headerAcoes: {

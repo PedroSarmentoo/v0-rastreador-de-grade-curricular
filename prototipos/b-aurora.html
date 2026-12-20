@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo B — Aurora Glass</title>
+<style>
+  :root{--text:#f4f3ff;--muted:#b4b0e6;--glass:rgba(255,255,255,.07);--gb:rgba(255,255,255,.14);
+    --ok:#34f5a5;--run:#ffc857;--avail:#5ab8ff;--lock:#9a93d6}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;color:var(--text);min-height:100vh;font-size:14px;
+    background:
+      radial-gradient(900px 500px at 8% -10%,#6d4dff55,transparent 60%),
+      radial-gradient(800px 500px at 100% 10%,#ff4fa355,transparent 60%),
+      radial-gradient(700px 500px at 50% 110%,#19c3ff40,transparent 60%),#0b0a24;background-attachment:fixed}
+  .glass{background:var(--glass);border:1px solid var(--gb);border-radius:24px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;max-width:1280px;margin:auto}
+  .brand{font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px}
+  .brand i{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#8b7bff,#ff4fa3);display:grid;place-items:center;font-style:normal;color:#fff}
+  .tabs{display:flex;gap:4px;padding:5px;border-radius:999px}
+  .tab{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:9px 18px;border-radius:999px;cursor:pointer;transition:.2s}
+  .tab.on{background:linear-gradient(135deg,#8b7bff,#c14fff);color:#fff;box-shadow:0 6px 24px #8b7bff66}
+  .me{display:flex;align-items:center;gap:10px}
+  .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ff4fa3,#ffc857);display:grid;place-items:center;font-weight:800;color:#2a0a3a}
+  .wrap{max-width:1280px;margin:auto;padding:8px 32px 120px}
+  .view{display:none}.view.on{display:block;animation:in .45s ease}
+  @keyframes in{from{opacity:0;transform:translateY(14px)}}
+  .hero{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+  .hi{padding:32px;display:flex;gap:28px;align-items:center;background:linear-gradient(135deg,#8b7bff55,#ff4fa333);border-color:#ffffff30}
+  .ring{position:relative;width:170px;height:170px;flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:38px;font-weight:800}
+  .ring b small{font-size:14px;opacity:.7}
+  .hi h1{font-size:30px;line-height:1.15;margin-bottom:8px;font-weight:800}
+  .hi p{color:var(--muted);margin-bottom:18px}
+  .btn{border:0;border-radius:14px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#2a1a6a}
+  .mini{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .m{padding:22px}
+  .m .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:18px;margin-bottom:14px}
+  .m .v{font-size:32px;font-weight:800}
+  .m .l{color:var(--muted);font-size:13px;margin-top:2px}
+  h2{font-size:18px;font-weight:800;margin:30px 0 14px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .box{padding:22px}
+  .cur{display:flex;align-items:center;gap:14px;padding:12px;border-radius:16px;background:#ffffff0d;margin-bottom:10px}
+  .cur .ic{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#ffc857,#ff8a4f);display:grid;place-items:center;color:#3a1a00;font-weight:800}
+  .cur div:not(.ic){flex:1;min-width:0}.cur .ic{flex:none}.cur small{color:var(--muted)}
+  .prog{height:8px;border-radius:9px;background:#ffffff1c;overflow:hidden;margin-top:6px}
+  .prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#34f5a5,#5ab8ff)}
+  .hist{display:flex;gap:10px;align-items:flex-end;height:150px}
+  .hist div{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+  .hist b{display:block;border-radius:12px;background:linear-gradient(#c14fff,#5a7bff);margin-bottom:6px}
+  .scroll{display:flex;gap:16px;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x mandatory}
+  .col{flex:0 0 290px;scroll-snap-align:start;padding:16px}
+  .col h3{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px}
+  .col h3 span{font-size:12px;color:var(--muted);font-weight:500}
+  .d{padding:14px;border-radius:18px;margin-bottom:10px;background:#ffffff0f;border:1px solid transparent;transition:.2s;cursor:pointer;position:relative;overflow:hidden}
+  .d:hover{transform:translateY(-2px) scale(1.01);border-color:var(--c)}
+  .d::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+  .d .t{font-weight:600;line-height:1.3;margin-bottom:8px}
+  .d .b{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);align-items:center}
+  .st{color:var(--c);font-weight:700}
+  .n{font-weight:800;font-size:16px;color:var(--text)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 18px;color:var(--muted);font-size:13px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+  .nav-m{display:none}
+  @media(max-width:900px){
+    .top{padding:16px}.tabs{display:none}.wrap{padding:8px 16px 110px}
+    .hero,.two{grid-template-columns:1fr}.hi{flex-direction:column;text-align:center;padding:24px}
+    .nav-m{display:flex;position:fixed;left:14px;right:14px;bottom:14px;padding:6px;justify-content:space-around;z-index:9;border-radius:22px;background:#1a1745cc}
+    .nav-m .tab{padding:10px 12px;font-size:12px}
+    .col{flex-basis:84vw}
+  }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><i>U</i>UniGrade</div>
+  <nav class="tabs glass" id="tabs"></nav>
+  <div class="me"><div style="text-align:right"><b>Pedro</b><br><small style="color:var(--muted)">SI · 4º período</small></div><div class="av">P</div></div>
+</div>
+<div class="wrap">
+  <section class="view on" id="home">
+    <div class="hero">
+      <div class="hi glass">
+        <div class="ring"><svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="72" fill="none" stroke="#ffffff22" stroke-width="14"/><circle id="arc" cx="85" cy="85" r="72" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="452" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"/><defs><linearGradient id="g"><stop stop-color="#34f5a5"/><stop offset="1" stop-color="#5ab8ff"/></linearGradient></defs></svg><b id="pct"></b></div>
+        <div><h1>Olá, Pedro! Você está a caminho da formatura 🎓</h1><p id="hsub"></p><button class="btn" onclick="go('grade')">Ver minha grade →</button></div>
+      </div>
+      <div class="mini" id="mini"></div>
+    </div>
+    <div class="two">
+      <div><h2>Cursando agora</h2><div class="glass box" id="cur"></div></div>
+      <div><h2>Média por semestre</h2><div class="glass box"><div class="hist" id="hist"></div></div></div>
+    </div>
+  </section>
+  <section class="view" id="grade">
+    <h2 style="margin-top:8px">Grade curricular</h2>
+    <div class="legend" id="legend"></div>
+    <div class="scroll" id="cols"></div>
+  </section>
+  <section class="view" id="acc"><div class="glass box"><h2 style="margin-top:0">Atividades ACC</h2><p style="color:var(--muted)">Tela de exemplo — fora do escopo deste protótipo.</p></div></section>
+  <section class="view" id="eq"><div class="glass box"><h2 style="margin-top:0">Equivalências</h2><p style="color:var(--muted)">Tela de exemplo — fora do escopo deste protótipo.</p></div></section>
+  <section class="view" id="cfg"><div class="glass box"><h2 style="margin-top:0">Ajustes</h2><p style="color:var(--muted)">Tela de exemplo — fora do escopo deste protótipo.</p></div></section>
+</div>
+<nav class="nav-m glass" id="tabsm"></nav>
+<script src="data.js"></script>
+<script>
+const S=stats(),COR={concluida:'#34f5a5',cursando:'#ffc857',disponivel:'#5ab8ff',bloqueada:'#9a93d6'};
+const T=[['home','Início'],['grade','Grade'],['acc','ACC'],['eq','Equivalências'],['cfg','Ajustes']];
+function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo({top:0})}
+['tabs','tabsm'].forEach(id=>{const e=document.getElementById(id);e.innerHTML=T.map(([k,l],i)=>`<button class="tab ${i?'':'on'}" data-v="${k}">${l}</button>`).join('');e.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v))});
+document.getElementById('pct').innerHTML='<span>'+S.pct+'<small>%</small></span>';
+setTimeout(()=>document.getElementById('arc').style.strokeDashoffset=452*(1-S.pct/100),150);
+document.getElementById('hsub').textContent=`${S.concluidas} de ${S.total} disciplinas concluídas · ${S.horas}h cumpridas`;
+const mm=(ic,bg,v,l)=>`<div class="glass m"><div class="ic" style="background:${bg}">${ic}</div><div class="v">${v}</div><div class="l">${l}</div></div>`;
+document.getElementById('mini').innerHTML=mm('★','#34f5a533',S.cr,'CR acumulado')+mm('📚','#ffc85733',S.cursando,'Cursando')+mm('⏱','#5ab8ff33',S.acc+'h','ACC de '+S.accMeta+'h')+mm('🔓','#ff4fa333',S.disponiveis,'Disponíveis');
+document.getElementById('cur').innerHTML=DISC.filter(d=>d.st==='cursando').map((d,i)=>`<div class="cur"><div class="ic">${d.n[0]}</div><div><b>${d.n}</b><br><small>${d.ch}h</small><div class="prog"><i style="width:${40+i*9}%"></i></div></div></div>`).join('');
+const med=s=>{const a=DISC.filter(d=>d.s===s&&d.nota!=null);return a.length?a.reduce((x,d)=>x+d.nota*d.ch,0)/a.reduce((x,d)=>x+d.ch,0):0};
+document.getElementById('hist').innerHTML=[1,2,3,4].map(s=>{const m=med(s);return `<div><b style="height:${m?m*1.2:6}px;${m?'':'opacity:.25'}"></b>${m?m.toFixed(0):'—'}<br>${s}º</div>`}).join('');
+document.getElementById('legend').innerHTML=Object.keys(COR).map(k=>`<span><i style="background:${COR[k]}"></i>${STATUS_LABEL[k]}</span>`).join('');
+document.getElementById('cols').innerHTML=[1,2,3,4].map(s=>{const l=DISC.filter(d=>d.s===s),c=l.filter(d=>d.st==='concluida').length;
+ return `<div class="glass col"><h3>${s}º semestre <span>${c}/${l.length}</span></h3>${l.map(d=>`<div class="d" style="--c:${COR[d.st]}" title="${d.pre?'Pré-req.: '+d.pre.map(nomeDisc).join(', '):'Sem pré-requisitos'}"><div class="t">${d.n}</div><div class="b"><span class="st">${STATUS_LABEL[d.st]}</span>${d.nota!=null?`<span class="n">${d.nota}</span>`:`<span>${d.ch}h</span>`}</div></div>`).join('')}</div>`}).join('');
+</script>
+</body>
+</html>

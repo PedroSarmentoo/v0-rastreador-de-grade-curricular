@@ -12,13 +12,33 @@ import { SimuladorCR } from '../components/SimuladorCR';
 import { AvisoLogin } from '../components/AvisoLogin';
 import { FadeInView, AnimatedCounter } from '../components/animations';
 import { useLayout } from '../theme/layout';
+import { AreaChartCR, DonutStatus } from '../components/dashboardCharts';
+import { SimuladorFormatura } from '../components/SimuladorFormatura';
+import { ofertaDoCurso, visaoDoSemestre, projetarFormatura, ritmoHistorico, RITMO_MAX, RITMO_MIN } from '../utils/projecaoFormatura';
+
+type Aba = 'geral' | 'simulador';
+const ABAS: { id: Aba; rotulo: string }[] = [
+  { id: 'geral', rotulo: 'Visão geral' },
+  { id: 'simulador', rotulo: 'Simulador de formatura' },
+];
 
 export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => void }) {
-  const { disciplinas, atividades } = useDisciplinas();
+  const { disciplinas, atividades, nomeCurso } = useDisciplinas();
   const { isDesktop, isWide, pagePadding } = useLayout();
   const cr = useMemo(() => calcularCR(disciplinas), [disciplinas]);
   const crAcum = cr.acumulado ?? 0;
   const cell = isWide ? styles.cellWide : styles.cellFull;
+  const [aba, setAba] = useState<Aba>('geral');
+  const [ritmo, setRitmo] = useState<number | null>(null);
+  const ritmoAuto = useMemo(() => ritmoHistorico(disciplinas), [disciplinas]);
+  const ritmoUsado = ritmo ?? ritmoAuto;
+  const projecao = useMemo(() => { const v = visaoDoSemestre(disciplinas); return projetarFormatura(v.disciplinas, ritmoUsado, v.periodoAtual, ofertaDoCurso(nomeCurso, disciplinas)); }, [disciplinas, ritmoUsado, nomeCurso]);
+  const statusFatias = useMemo(() => [
+    { rotulo: 'Concluída', valor: disciplinas.filter(d => d.status === 'concluida').length, cor: colors.concluida },
+    { rotulo: 'Cursando', valor: disciplinas.filter(d => d.status === 'cursando').length, cor: colors.cursando },
+    { rotulo: 'Disponível', valor: disciplinas.filter(d => d.status === 'disponivel').length, cor: colors.disponivel },
+    { rotulo: 'Bloqueada', valor: disciplinas.filter(d => d.status === 'bloqueada').length, cor: colors.bloqueada },
+  ], [disciplinas]);
 
   // --- CÁLCULO DE ESTATÍSTICAS ---
   const totalDisciplinas = disciplinas.length || 1; 
@@ -106,24 +126,34 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
         </FadeInView>
       </View>
 
+      <View style={[styles.tabs, { paddingHorizontal: pagePadding }]}>
+        {ABAS.map(a => (
+          <TouchableOpacity key={a.id} onPress={() => setAba(a.id)} style={[styles.tab, aba === a.id && styles.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: aba === a.id }}>
+            <Text style={[styles.tabTxt, aba === a.id && styles.tabTxtOn]}>{a.rotulo}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
       <ScrollView contentContainerStyle={[styles.content, { padding: pagePadding }]} showsVerticalScrollIndicator={false}>
         <AvisoLogin onAbrirConfiguracoes={() => onChangeTab('settings')} />
 
+        {aba === 'simulador' && <SimuladorFormatura />}
+
+        {aba === 'geral' && (<>
         {/* --- ESTATÍSTICAS --- */}
-        <Text style={styles.sectionTitle}>Visão Geral</Text>
         <View style={styles.statsGrid}>
           
           <FadeInView delay={60} offsetY={14} scaleFrom={0.96} style={styles.statCard}>
-            <View style={[styles.statIconBox, { backgroundColor: 'rgba(47, 155, 255, 0.1)' }]}>
-              <TrendingUp size={20} color="#2f9bff" />
+            <View style={[styles.statIconBox, { backgroundColor: 'rgba(96, 165, 250, 0.1)' }]}>
+              <TrendingUp size={20} color="#60a5fa" />
             </View>
             <AnimatedCounter value={progressoCurso} suffix="%" delay={150} style={styles.statValue} />
             <Text style={styles.statLabel}>Curso Concluído</Text>
           </FadeInView>
 
           <FadeInView delay={130} offsetY={14} scaleFrom={0.96} style={styles.statCard}>
-            <View style={[styles.statIconBox, { backgroundColor: 'rgba(255, 176, 32, 0.1)' }]}>
-              <Target size={20} color="#ffb020" />
+            <View style={[styles.statIconBox, { backgroundColor: 'rgba(251, 191, 36, 0.1)' }]}>
+              <Target size={20} color="#fbbf24" />
             </View>
             <AnimatedCounter value={Math.max(0, 200 - horasAcc)} suffix="h" delay={200} style={styles.statValue} />
             <Text style={styles.statLabel}>Horas Faltantes</Text>
@@ -131,7 +161,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
           </FadeInView>
 
           <FadeInView delay={200} offsetY={14} scaleFrom={0.96} style={styles.statCard}>
-            <View style={[styles.statIconBox, { backgroundColor: 'rgba(34, 229, 138, 0.1)' }]}>
+            <View style={[styles.statIconBox, { backgroundColor: 'rgba(74, 222, 128, 0.1)' }]}>
               <Award size={20} color={colors.concluida} />
             </View>
             <AnimatedCounter value={disciplinasConcluidas} delay={250} style={styles.statValue} />
@@ -140,7 +170,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
           </FadeInView>
 
           <FadeInView delay={270} offsetY={14} scaleFrom={0.96} style={styles.statCard}>
-            <View style={[styles.statIconBox, { backgroundColor: 'rgba(255, 176, 32, 0.1)' }]}>
+            <View style={[styles.statIconBox, { backgroundColor: 'rgba(251, 191, 36, 0.1)' }]}>
               <Activity size={20} color={colors.cursando} />
             </View>
             <AnimatedCounter value={disciplinas.filter(d => d.status === 'cursando').length} delay={320} style={styles.statValue} />
@@ -149,9 +179,68 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
 
         </View>
 
+        <View style={[styles.sectionsGrid, { marginTop: 20 }]}>
+          {cr.porSemestre.length > 0 && (
+            <View style={[styles.dashboardSection, cell]}>
+              <Text style={styles.dashboardSectionTitle}>Evolução do CR</Text>
+              <Text style={styles.cardSub}>CR de cada semestre — toque ou passe o mouse num ponto</Text>
+              <AreaChartCR pontos={cr.porSemestre.map(x => ({ rotulo: x.periodo, valor: x.crExato }))} />
+            </View>
+          )}
+          <View style={[styles.dashboardSection, cell]}>
+            <Text style={styles.dashboardSectionTitle}>Status das disciplinas</Text>
+            <Text style={styles.cardSub}>{disciplinas.length} no total</Text>
+            <DonutStatus fatias={statusFatias} />
+          </View>
+
+          <View style={[styles.dashboardSection, styles.cellFull]}>
+            <View style={styles.projHead}>
+              <View style={{ flex: 1, minWidth: 220 }}>
+                <Text style={styles.dashboardSectionTitle}>Projeção até a formatura</Text>
+                <Text style={styles.cardSub}>No ritmo de {ritmoUsado} disciplinas por semestre{ritmo === null ? ' (seu ritmo médio)' : ''}</Text>
+              </View>
+              <View style={styles.stepper}>
+                <TouchableOpacity style={styles.stepBtn} onPress={() => setRitmo(Math.max(RITMO_MIN, ritmoUsado - 1))} accessibilityLabel="Diminuir ritmo"><Text style={styles.stepTxt}>−</Text></TouchableOpacity>
+                <Text style={styles.stepVal}>{ritmoUsado}</Text>
+                <TouchableOpacity style={styles.stepBtn} onPress={() => setRitmo(Math.min(RITMO_MAX, ritmoUsado + 1))} accessibilityLabel="Aumentar ritmo"><Text style={styles.stepTxt}>+</Text></TouchableOpacity>
+              </View>
+            </View>
+            {projecao.periodoFormatura ? (
+              <>
+                <View style={styles.projKpis}>
+                  <View><Text style={styles.projBig}>{projecao.periodoFormatura}</Text><Text style={styles.cardSub}>Formatura prevista</Text></View>
+                  <View><Text style={styles.projBig}>{projecao.semestresRestantes}</Text><Text style={styles.cardSub}>{projecao.semestresRestantes === 1 ? 'semestre restante' : 'semestres restantes'}</Text></View>
+                  <View><Text style={styles.projBig}>{projecao.restantes}</Text><Text style={styles.cardSub}>disciplinas faltando</Text></View>
+                </View>
+                {projecao.caminhoCritico > 0 && (
+                  <Text style={styles.projNota}>Caminho crítico: a maior sequência de pré-requisitos pendentes tem {projecao.caminhoCritico} {projecao.caminhoCritico === 1 ? 'disciplina' : 'disciplinas'} — por mais carga que você pegue, esse é o limite mínimo.</Text>
+                )}
+                <View style={styles.tl}>
+                  {projecao.linha.map((it, i) => {
+                    const cor = it.tipo === 'andamento' ? colors.cursando : it.tipo === 'formatura' ? colors.concluida : colors.disponivel;
+                    const rot = it.tipo === 'andamento' ? 'Em andamento' : it.tipo === 'formatura' ? 'Formatura prevista' : 'Planejado';
+                    return (
+                      <View key={i} style={styles.tlItem}>
+                        <View style={[styles.tlDot, { backgroundColor: cor }]} />
+                        <Text style={styles.tlTxt}>{it.periodo} · {rot}</Text>
+                        <Text style={styles.tlSub}>{it.disciplinas === 0 ? 'nenhuma disciplina restante é ofertada neste semestre' : `${it.disciplinas} ${it.disciplinas === 1 ? 'disciplina' : 'disciplinas'}`}</Text>
+                      </View>
+                    );
+                  })}
+                </View>
+                <TouchableOpacity onPress={() => setAba('simulador')} style={styles.linkSim}><Text style={styles.linkSimTxt}>Escolher as disciplinas de cada semestre →</Text></TouchableOpacity>
+              </>
+            ) : (
+              <Text style={styles.projNota}>Nenhuma disciplina pendente — todas já foram concluídas. 🎓</Text>
+            )}
+          </View>
+        </View>
+        </>)}
+
+        {aba === 'geral' && (<>
         {/* --- ANÁLISE DE DESEMPENHO --- */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Análise de Desempenho</Text>
+          <Text style={styles.sectionTitle}>Desempenho</Text>
         </View>
 
         <View style={styles.sectionsGrid}>
@@ -306,7 +395,9 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
 
         </View>
 
-        {stats.totalComNota === 0 && stats.totalReprovacoes === 0 && (
+        </>)}
+
+        {aba === 'geral' && stats.totalComNota === 0 && stats.totalReprovacoes === 0 && (
           <FadeInView delay={600} offsetY={14} style={styles.emptyStateStats}>
             <Frown size={48} color={colors.border} />
             <Text style={styles.emptyStateText}>
@@ -322,6 +413,27 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  tabs: { flexDirection: 'row', gap: 4, borderBottomWidth: 1, borderBottomColor: colors.border },
+  tab: { paddingVertical: 12, paddingHorizontal: 12, borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
+  tabOn: { borderBottomColor: colors.primary },
+  tabTxt: { color: colors.textMuted, fontWeight: '600', fontSize: 14 },
+  tabTxtOn: { color: colors.text },
+  cardSub: { color: colors.textMuted, fontSize: 12.5, marginTop: 2, marginBottom: 12 },
+  projHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, justifyContent: 'space-between' },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stepBtn: { width: 32, height: 32, borderRadius: 9, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceLight, alignItems: 'center', justifyContent: 'center' },
+  stepTxt: { color: colors.text, fontSize: 18, fontWeight: '600' },
+  stepVal: { color: colors.text, fontSize: 18, fontWeight: '700', minWidth: 22, textAlign: 'center' },
+  projKpis: { flexDirection: 'row', flexWrap: 'wrap', gap: 32, marginBottom: 14 },
+  projBig: { color: colors.text, fontSize: 30, fontWeight: '800', letterSpacing: -0.5 },
+  projNota: { color: colors.textMuted, fontSize: 13, lineHeight: 19, marginBottom: 14 },
+  tl: { gap: 10, marginBottom: 6 },
+  tlItem: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  tlDot: { width: 10, height: 10, borderRadius: 5 },
+  tlTxt: { color: colors.text, fontWeight: '600', fontSize: 14 },
+  tlSub: { color: colors.textMuted, fontSize: 12.5 },
+  linkSim: { marginTop: 12, alignSelf: 'flex-start' },
+  linkSimTxt: { color: colors.primary, fontWeight: '600', fontSize: 14 },
   header: { padding: 20, borderBottomWidth: 1, borderBottomColor: colors.border },
   greeting: { fontSize: 26, fontWeight: 'bold', color: colors.text, marginBottom: 4 },
   subtitle: { fontSize: 15, color: colors.textMuted },
@@ -359,7 +471,7 @@ const styles = StyleSheet.create({
 
   aulasList: { gap: 8 },
   aulaDashboardCard: { flexDirection: 'row', backgroundColor: colors.surfaceLight, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  aulaTimeBox: { backgroundColor: 'rgba(47, 155, 255, 0.1)', paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRightWidth: 1, borderRightColor: colors.border },
+  aulaTimeBox: { backgroundColor: 'rgba(96, 165, 250, 0.1)', paddingVertical: 12, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRightWidth: 1, borderRightColor: colors.border },
   aulaTimeText: { color: colors.disponivel, fontWeight: 'bold', fontSize: 14 },
   aulaTimeSub: { color: colors.disponivel, fontSize: 11, opacity: 0.8 },
   aulaInfoBox: { flex: 1, padding: 12, justifyContent: 'center' },

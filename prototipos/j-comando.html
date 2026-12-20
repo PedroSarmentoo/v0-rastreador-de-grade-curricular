@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo J — Centro de comando</title>
+<style>
+  :root{--bg:#09090b;--card:#111114;--card2:#18181c;--bd:#26262b;--tx:#fafafa;--mu:#9a9aa5;--ac:#8b7bff;--acbg:#8b7bff1f;
+    --ok:#4ade80;--run:#fbbf24;--av:#60a5fa;--lk:#6b6b76}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Inter,ui-sans-serif,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh;font-size:14px}
+  aside{width:236px;border-right:1px solid var(--bd);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;gap:10px;align-items:center;font-weight:650;padding:8px;margin-bottom:6px}
+  .logo{width:28px;height:28px;border-radius:8px;background:var(--ac);display:grid;place-items:center;color:#0b0820;font-weight:800;font-size:13px}
+  .cmdbtn{display:flex;align-items:center;gap:8px;margin:4px 0 10px;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--mu);cursor:pointer;font:inherit;width:100%}
+  .cmdbtn kbd,kbd{white-space:nowrap;margin-left:auto;font:11px ui-monospace,monospace;color:var(--mu);border:1px solid var(--bd);border-radius:5px;padding:0 5px;background:var(--card2)}
+  .nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--mu);border:0;background:none;font:inherit;cursor:pointer;width:100%;text-align:left}
+  .nav:hover{background:var(--card2);color:var(--tx)}.nav.on{background:var(--acbg);color:var(--tx)}
+  .nav svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}.nav.on svg{stroke:var(--ac)}
+  .lbl{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;padding:14px 10px 6px}
+  .fav{display:flex;align-items:center;gap:9px;padding:6px 10px;color:var(--mu);border-radius:8px;cursor:pointer;font-size:13px}
+  .fav:hover{background:var(--card2);color:var(--tx)}
+  .sp{flex:1}
+  .user{display:flex;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid var(--bd)}
+  .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#5b4bd6);display:grid;place-items:center;font-weight:700;font-size:12px}
+  .user small{display:block;color:var(--mu);font-size:12px}
+  main{flex:1;min-width:0;display:flex}
+  .center{flex:1;min-width:0}
+  header{display:flex;align-items:center;gap:12px;padding:12px 28px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:#09090bd9;backdrop-filter:blur(10px);z-index:3}
+  header h1{font-size:15px;font-weight:600}
+  .crumb{color:var(--mu)}
+  .wrap{padding:24px 28px 60px;max-width:1150px}
+  .view{display:none}.view.on{display:block}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+  h2{font-size:14px;font-weight:600}.sub{color:var(--mu);font-size:12.5px;margin:2px 0 14px}
+  .hello h1{font-size:24px;letter-spacing:-.02em}.hello p{color:var(--mu);margin:4px 0 20px}
+  .top{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px}
+  .radial{display:flex;align-items:center;gap:20px}
+  .radial .r{position:relative;width:128px;height:128px;flex:none}
+  .radial svg{transform:rotate(-90deg)}
+  .radial .r b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;letter-spacing:-.03em}
+  .radial ul{list-style:none;display:grid;gap:8px;color:var(--mu);font-size:13px}.radial li b{color:var(--tx);margin-right:6px}
+  .m .v{font-size:32px;font-weight:700;letter-spacing:-.03em;margin:8px 0 2px}.m .l{color:var(--mu);font-size:13px}
+  .m small{color:var(--ok);font-size:12px}
+  .row2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}
+  /* próximos passos */
+  .next{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--bd);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:.15s;background:var(--card2)}
+  .next:hover{border-color:var(--ac)}
+  .next .n{flex:1;min-width:0}.next .n b{display:block;font-weight:500}.next .n small{color:var(--mu)}
+  .unl{font-size:12px;color:var(--ac);background:var(--acbg);padding:3px 9px;border-radius:99px;white-space:nowrap}
+  /* lista estilo Linear */
+  .tools{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+  .chip{border:1px solid var(--bd);background:none;color:var(--mu);border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer;font-size:13px}
+  .chip.on{background:var(--acbg);border-color:var(--ac);color:var(--tx)}
+  .list{border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:var(--card)}
+  .gh{display:flex;align-items:center;gap:10px;padding:9px 16px;background:var(--card2);color:var(--mu);font-size:12.5px;font-weight:500;border-bottom:1px solid var(--bd)}
+  .gh em{font-style:normal;margin-left:auto}
+  .li{display:flex;align-items:center;gap:12px;padding:0 16px;height:44px;border-bottom:1px solid #1b1b1f;cursor:pointer;position:relative}
+  .li:last-child{border:0}.li:hover,.li.cur{background:#16161a}
+  .li.cur::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ac)}
+  .li.sel{background:var(--acbg)}
+  .li .id{color:var(--mu);font:12px ui-monospace,monospace;width:62px;flex:none}
+  .li .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .li .m{color:var(--mu);font-size:12.5px;white-space:nowrap}
+  .li .nt{font-weight:700;width:30px;text-align:right}
+  .li.bloqueada .t{color:var(--mu)}
+  .ico{width:16px;height:16px;flex:none}
+  /* painel */
+  .panel{width:0;overflow:hidden;transition:width .25s;background:var(--card);position:sticky;top:0;height:100vh;flex:none}
+  .panel.open{width:330px;border-left:1px solid var(--bd)}
+  .pin{width:330px;padding:22px;display:flex;flex-direction:column;gap:16px}
+  .pin .x{align-self:flex-end;background:none;border:1px solid var(--bd);color:var(--mu);border-radius:8px;width:28px;height:28px;cursor:pointer}
+  .pin h2{font-size:18px;line-height:1.25}.pin .big{font-size:40px;font-weight:700;letter-spacing:-.03em}
+  .pin h4{font-size:11.5px;color:var(--mu);font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+  .pin .it{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;margin-bottom:6px;display:flex;gap:8px;align-items:center;cursor:pointer}
+  .pin .it:hover{border-color:var(--ac)}
+  .tag{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:2px 9px;border:1px solid var(--bd);border-radius:99px}
+  /* paleta */
+  .ov{position:fixed;inset:0;background:#000a;backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:50}
+  .ov.on{display:flex}
+  .pal{width:min(580px,92vw);background:var(--card);border:1px solid #34343b;border-radius:16px;box-shadow:0 30px 80px #000c;overflow:hidden}
+  .pal input{width:100%;background:none;border:0;border-bottom:1px solid var(--bd);padding:16px 18px;color:var(--tx);font:inherit;font-size:16px;outline:0}
+  .res{max-height:340px;overflow:auto;padding:6px}
+  .res .g{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;padding:10px 12px 4px}
+  .res .o{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer}
+  .res .o.on{background:var(--acbg)}.res .o small{margin-left:auto;color:var(--mu)}
+  .foot{display:flex;gap:14px;padding:9px 16px;border-top:1px solid var(--bd);color:var(--mu);font-size:12px}
+  @media(max-width:1000px){.panel.open{position:fixed;right:0;top:0;z-index:20;box-shadow:-20px 0 60px #000a}}
+  @media(max-width:900px){
+    body{display:block}
+    aside{position:fixed;bottom:0;top:auto;left:0;right:0;width:auto;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--bd);background:var(--bg);z-index:10;padding:6px;justify-content:space-around}
+    aside .brand,aside .cmdbtn,aside .lbl,aside .fav,aside .user,aside .sp,.nav kbd{display:none}
+    .nav{flex-direction:column;gap:3px;font-size:11px;align-items:center;padding:8px 6px;width:auto}
+    .wrap{padding:16px 16px 90px}header{padding:12px 16px}.top,.row2{grid-template-columns:1fr}.li .id,.li .m{display:none}
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo">U</div>UniGrade</div>
+  <button class="cmdbtn" onclick="openPal()">⌕ Buscar…<kbd>Ctrl K</kbd></button>
+  <div id="nav"></div>
+  <div class="lbl">Cursando agora</div><div id="favs"></div>
+  <div class="sp"></div>
+  <div class="user"><div class="av">P</div><div>Pedro<small>Sist. de Informação</small></div></div>
+</aside>
+<main>
+  <div class="center">
+    <header><h1 id="title">Início</h1><span class="crumb" id="crumb"></span></header>
+    <div class="wrap">
+      <section class="view on" id="home">
+        <div class="hello"><h1 id="hi"></h1><p id="hp"></p></div>
+        <div class="top">
+          <div class="card radial"><div class="r"><svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="#1d1d22" stroke-width="12"/><circle id="arc" cx="64" cy="64" r="54" fill="none" stroke="#8b7bff" stroke-width="12" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3" style="transition:1.2s cubic-bezier(.2,.8,.2,1)"/></svg><b id="pct"></b></div><ul id="rl"></ul></div>
+          <div class="card m" id="m1"></div><div class="card m" id="m2"></div>
+        </div>
+        <div class="row2">
+          <div class="card"><h2>Próximos passos</h2><p class="sub">Disponíveis que mais destravam disciplinas</p><div id="next"></div></div>
+          <div class="card"><h2>Atalhos</h2><p class="sub">Navegue sem tirar a mão do teclado</p>
+            <div style="display:grid;gap:10px;color:var(--mu)"><div><kbd style="margin:0 8px 0 0">Ctrl K</kbd>Paleta de comandos</div><div><kbd style="margin:0 8px 0 0">G</kbd>Ir para a grade</div><div><kbd style="margin:0 8px 0 0">↑ ↓</kbd>Mover na lista</div><div><kbd style="margin:0 8px 0 0">Enter</kbd>Abrir detalhes</div><div><kbd style="margin:0 8px 0 0">Esc</kbd>Fechar painel</div></div></div>
+        </div>
+      </section>
+      <section class="view" id="grade"><div class="tools" id="fl"></div><div class="list" id="list"></div></section>
+      <section class="view" id="acc"><div class="card"><h2>Atividades ACC</h2><p class="sub">Tela de exemplo.</p></div></section>
+      <section class="view" id="eq"><div class="card"><h2>Equivalências</h2><p class="sub">Tela de exemplo.</p></div></section>
+      <section class="view" id="cfg"><div class="card"><h2>Ajustes</h2><p class="sub">Tela de exemplo.</p></div></section>
+    </div>
+  </div>
+  <div class="panel" id="panel"></div>
+</main>
+<div class="ov" id="ov" onclick="if(event.target===this)closePal()"><div class="pal"><input id="pin" placeholder="Buscar disciplina ou ir para…" autocomplete="off"><div class="res" id="res"></div><div class="foot"><span>↑↓ navegar</span><span>↵ selecionar</span><span>esc fechar</span></div></div></div>
+<script src="data.js"></script>
+<script>
+const S=stats(),COR={concluida:'#4ade80',cursando:'#fbbf24',disponivel:'#60a5fa',bloqueada:'#6b6b76'};
+// ícones de status estilo Linear
+const SI=(st,c=16)=>{const k=COR[st];
+ if(st==='concluida')return `<svg class="ico" width="${c}" height="${c}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="${k}"/><path d="M4.8 8.2l2.2 2.2 4.2-4.4" stroke="#09090b" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ if(st==='cursando')return `<svg class="ico" width="${c}" height="${c}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="${k}" stroke-width="1.6"/><path d="M8 4a4 4 0 0 1 0 8z" fill="${k}"/></svg>`;
+ if(st==='disponivel')return `<svg class="ico" width="${c}" height="${c}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="${k}" stroke-width="1.6"/></svg>`;
+ return `<svg class="ico" width="${c}" height="${c}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2" fill="none" stroke="${k}" stroke-width="1.6" stroke-dasharray="2.4 2.4"/></svg>`};
+const ICON={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',grade:'<path d="M22 10L12 4 2 10l10 6 10-6zM6 12v5c3 2.5 9 2.5 12 0v-5"/>',acc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/>',eq:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',cfg:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'};
+const T=[['home','Início'],['grade','Grade'],['acc','Atividades ACC'],['eq','Equivalências'],['cfg','Ajustes']];
+const nav=document.getElementById('nav');
+nav.innerHTML=T.map(([k,l],i)=>`<button class="nav ${i?'':'on'}" data-v="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}${k==='grade'?'<kbd>G</kbd>':''}</button>`).join('');
+function go(v){nav.querySelectorAll('.nav').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.getElementById('title').textContent=T.find(t=>t[0]===v)[1];document.getElementById('crumb').textContent=v==='grade'?'/ Sistemas de Informação':''}
+nav.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.getElementById('favs').innerHTML=DISC.filter(d=>d.st==='cursando').map(d=>`<div class="fav" onclick="go('grade');openP('${d.id}')">${SI('cursando',14)}<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.n}</span></div>`).join('');
+// home
+const _cum=n=>{const a=DISC.filter(d=>d.s<=n&&d.nota!=null);return a.reduce((x,d)=>x+d.nota*d.ch,0)/a.reduce((x,d)=>x+d.ch,0)};const _dl=_cum(3)-_cum(2),_ds=(_dl>=0?'↗ +':'↘ −')+Math.abs(_dl).toFixed(2).replace('.',',');
+document.getElementById('hi').textContent='Boa noite, Pedro';
+document.getElementById('hp').textContent=`Você tem ${S.cursando} disciplinas em andamento e ${S.disponiveis} prontas para cursar.`;
+document.getElementById('pct').textContent=S.pct+'%';
+setTimeout(()=>document.getElementById('arc').style.strokeDashoffset=339.3*(1-S.pct/100),120);
+document.getElementById('rl').innerHTML=['concluida','cursando','disponivel','bloqueada'].map(k=>`<li style="display:flex;gap:8px;align-items:center">${SI(k,14)}<b>${DISC.filter(d=>d.st===k).length}</b>${STATUS_LABEL[k]}</li>`).join('');
+document.getElementById('m1').innerHTML=`<div class="l">CR acumulado</div><div class="v">${S.cr}</div><small style="color:${_dl>=0?'var(--ok)':'var(--bad,#f87171)'}">${_ds} no último semestre</small>`;
+document.getElementById('m2').innerHTML=`<div class="l">Horas de ACC</div><div class="v">${S.acc}h</div><small style="color:var(--mu)">faltam ${S.accMeta-S.acc}h para ${S.accMeta}h</small>`;
+const unl=id=>DISC.filter(x=>(x.pre||[]).includes(id)).length;
+document.getElementById('next').innerHTML=DISC.filter(d=>d.st==='disponivel').map(d=>({d,u:unl(d.id)})).sort((a,b)=>b.u-a.u).slice(0,4).map(({d,u})=>`<div class="next" onclick="go('grade');openP('${d.id}')">${SI('disponivel',18)}<div class="n"><b>${d.n}</b><small>${d.s}º semestre · ${d.ch}h</small></div><span class="unl">${u?'libera '+u:'sem dependentes'}</span></div>`).join('');
+// lista
+let fil='todas',sel=null,curIdx=0,vis=[];
+const K=['concluida','cursando','disponivel','bloqueada'];
+function drawF(){const f=document.getElementById('fl');f.innerHTML=['todas',...K].map(x=>`<button class="chip ${x===fil?'on':''}" data-f="${x}">${x==='todas'?'Todas':STATUS_LABEL[x]}</button>`).join('');f.querySelectorAll('button').forEach(b=>b.onclick=()=>{fil=b.dataset.f;curIdx=0;drawF();drawL()})}
+function drawL(){vis=[];let h='';
+ [1,2,3,4].forEach(s=>{const l=DISC.filter(d=>d.s===s&&(fil==='todas'||d.st===fil));if(!l.length)return;const a=DISC.filter(d=>d.s===s);
+  h+=`<div class="gh">${s}º semestre<em>${a.filter(d=>d.st==='concluida').length}/${a.length}</em></div>`;
+  l.forEach(d=>{const i=vis.push(d.id)-1;h+=`<div class="li ${d.st} ${i===curIdx?'cur':''} ${sel===d.id?'sel':''}" data-i="${i}" onclick="curIdx=${i};openP('${d.id}')">${SI(d.st)}<span class="id">${d.id.toUpperCase().slice(0,6)}</span><span class="t">${d.n}</span><span class="m">${d.ch}h${d.pre?' · '+d.pre.length+' pré-req.':''}</span><span class="nt">${d.nota??''}</span></div>`})});
+ document.getElementById('list').innerHTML=h}
+function openP(id){sel=id;const d=DISC.find(x=>x.id===id),un=DISC.filter(x=>(x.pre||[]).includes(id));
+ const p=document.getElementById('panel');p.classList.add('open');
+ p.innerHTML=`<div class="pin"><button class="x" onclick="closeP()">✕</button><div><span class="tag">${SI(d.st,13)}${STATUS_LABEL[d.st]}</span></div><h2>${d.n}</h2>${d.nota!=null?`<div><div class="big">${d.nota}</div><small style="color:var(--mu)">Nota final · ${d.s}º semestre · ${d.ch}h</small></div>`:`<small style="color:var(--mu)">${d.s}º semestre · ${d.ch}h</small>`}
+ <div><h4>Pré-requisitos</h4>${(d.pre||[]).length?d.pre.map(i=>`<div class="it" onclick="openP('${i}')">${SI(DISC.find(x=>x.id===i).st,14)}${nomeDisc(i)}</div>`).join(''):'<small style="color:var(--mu)">Nenhum</small>'}</div>
+ <div><h4>Libera</h4>${un.length?un.map(x=>`<div class="it" onclick="openP('${x.id}')">${SI(x.st,14)}${x.n}</div>`).join(''):'<small style="color:var(--mu)">Nenhuma disciplina</small>'}</div></div>`;drawL()}
+function closeP(){sel=null;document.getElementById('panel').classList.remove('open');drawL()}
+// paleta
+let pi=0,pl=[];
+function openPal(){document.getElementById('ov').classList.add('on');const i=document.getElementById('pin');i.value='';i.focus();renderPal()}
+function closePal(){document.getElementById('ov').classList.remove('on')}
+function renderPal(){const q=document.getElementById('pin').value.toLowerCase().trim();
+ const acts=T.map(([k,l])=>({g:'Ir para',t:l,ic:'→',run:()=>go(k)})).filter(a=>a.t.toLowerCase().includes(q));
+ const ds=DISC.filter(d=>d.n.toLowerCase().includes(q)).slice(0,q?8:5).map(d=>({g:'Disciplinas',t:d.n,ic:SI(d.st,15),s:STATUS_LABEL[d.st],run:()=>{go('grade');openP(d.id)}}));
+ pl=[...acts,...ds];pi=Math.min(pi,Math.max(pl.length-1,0));let h='',g='';
+ pl.forEach((a,i)=>{if(a.g!==g){g=a.g;h+=`<div class="g">${g}</div>`}h+=`<div class="o ${i===pi?'on':''}" onclick="pl[${i}].run();closePal()" onmouseenter="pi=${i};renderPal()">${a.ic}<span>${a.t}</span><small>${a.s||''}</small></div>`});
+ document.getElementById('res').innerHTML=h||'<div class="g">Nada encontrado</div>'}
+document.getElementById('pin').oninput=()=>{pi=0;renderPal()};
+document.addEventListener('keydown',e=>{
+ const pal=document.getElementById('ov').classList.contains('on');
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal?closePal():openPal();return}
+ if(pal){if(e.key==='Escape')closePal();if(e.key==='ArrowDown'){e.preventDefault();pi=Math.min(pi+1,pl.length-1);renderPal()}if(e.key==='ArrowUp'){e.preventDefault();pi=Math.max(pi-1,0);renderPal()}if(e.key==='Enter'&&pl[pi]){pl[pi].run();closePal()}return}
+ if(e.target.tagName==='INPUT')return;
+ if(e.key==='g')go('grade');
+ if(e.key==='Escape')closeP();
+ if(document.getElementById('grade').classList.contains('on')){
+  if(e.key==='ArrowDown'){e.preventDefault();curIdx=Math.min(curIdx+1,vis.length-1);drawL();document.querySelector('.li.cur')?.scrollIntoView({block:'nearest'})}
+  if(e.key==='ArrowUp'){e.preventDefault();curIdx=Math.max(curIdx-1,0);drawL();document.querySelector('.li.cur')?.scrollIntoView({block:'nearest'})}
+  if(e.key==='Enter')openP(vis[curIdx])}});
+drawF();drawL();
+</script>
+</body>
+</html>

@@ -24,30 +24,14 @@ export function DisciplinaCard({ disciplina }: Props) {
 
 
 
-  const getCardStyle = () => {
-    switch (status) {
-      case 'concluida':
-        return {
-          backgroundColor: colors.concluidaBg,
-          borderColor: colors.concluidaBorder,
-        };
-      case 'cursando':
-        return {
-          backgroundColor: colors.cursandoBg,
-          borderColor: colors.cursandoBorder,
-        };
-      case 'disponivel':
-        return {
-          backgroundColor: colors.disponivelBg,
-          borderColor: colors.disponivelBorder,
-        };
-      default:
-        return {
-          backgroundColor: colors.bloqueadaBg,
-          borderColor: colors.bloqueadaBorder,
-        };
-    }
-  };
+  // Card neutro (estilo K): o status aparece na barra lateral e no ícone, não no fundo todo
+  const getCardStyle = () => ({
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderLeftWidth: 3,
+    borderLeftColor: status === 'bloqueada' ? colors.bloqueada : getIconColor(),
+    opacity: status === 'bloqueada' ? 0.8 : 1,
+  });
 
   const getIconComponent = () => {
     switch (status) {
@@ -129,7 +113,7 @@ export function DisciplinaCard({ disciplina }: Props) {
       <View style={styles.footerContainer}>
         <View style={styles.statusBadge}>
           <Text style={[styles.statusText, { color: getIconColor() }]}>
-            {status === 'concluida' ? 'Concluída' : status === 'cursando' ? 'Cursando' : status === 'disponivel' ? 'Disponível' : 'Não tem os pré-requisitos'}
+            {status === 'concluida' ? (notaFinal !== undefined ? `Concluída · nota ${notaFinal}` : 'Concluída') : status === 'cursando' ? 'Cursando' : status === 'disponivel' ? 'Disponível' : 'Faltam pré-requisitos'}
           </Text>
           {cargaHoraria && (
             <Text style={styles.cargaHorariaText}>{cargaHoraria}h</Text>
@@ -196,7 +180,7 @@ export function DisciplinaCard({ disciplina }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, minHeight: 110 },
+  card: { flex: 1, padding: 14, borderRadius: 12, borderWidth: 1, minHeight: 104 },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 8 },
   nome: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text, lineHeight: 20 },
   nomeRiscado: { textDecorationLine: 'line-through', opacity: 0.8 },
@@ -205,7 +189,7 @@ const styles = StyleSheet.create({
   preRequisitosText: { flex: 1, fontSize: 12, color: colors.textMuted },
   footerContainer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 'auto' },
   statusBadge: {},
-  statusText: { fontSize: 12, fontWeight: '500', textTransform: 'uppercase', letterSpacing: 0.5 },
+  statusText: { fontSize: 12, fontWeight: '600' },
   cargaHorariaText: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   actionsContainer: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   actionButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 6, paddingHorizontal: 8, borderRadius: 8, backgroundColor: colors.surfaceHover, minWidth: 32, minHeight: 32 },

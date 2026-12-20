@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View, Text, TouchableOpacity, Pressable, Animated, useWindowDimensions, BackHandler } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FeedbackProvider } from './src/components/feedback';
+import { AuthGate } from './src/components/AuthGate';
 
 import { GraduationCap, FileText, Settings, Home, Menu, ArrowLeftRight } from 'lucide-react-native';
 
@@ -60,7 +61,7 @@ function NavItem({ icon: Icon, label, active, collapsed, onPress }: NavItemProps
     }
   }, [active]);
 
-  const color = active ? colors.disponivel : colors.textMuted;
+  const color = active ? colors.primary : colors.textMuted;
 
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: active }} {...({ title: collapsed ? label : undefined } as any)}>
@@ -71,7 +72,7 @@ function NavItem({ icon: Icon, label, active, collapsed, onPress }: NavItemProps
             {
               backgroundColor: activeAnim.interpolate({
                 inputRange: [0, 1],
-                outputRange: [hovered || pressed ? 'rgba(255, 255, 255, 0.04)' : 'rgba(47, 155, 255, 0)', 'rgba(47, 155, 255, 0.12)'],
+                outputRange: [hovered || pressed ? 'rgba(255, 255, 255, 0.04)' : 'rgba(96, 165, 250, 0)', 'rgba(96, 165, 250, 0.12)'],
               }),
               transform: [{ scale: pressed ? 0.97 : 1 }],
             },
@@ -141,7 +142,7 @@ function BottomTabBar({ active, onChange, bottomInset }: { active: Tab; onChange
             accessibilityLabel={label}
             accessibilityState={{ selected: isActive }}
           >
-            <Icon size={22} color={isActive ? colors.disponivel : colors.textMuted} />
+            <Icon size={22} color={isActive ? colors.primary : colors.textMuted} />
             <Text numberOfLines={1} style={[styles.bottomLabel, isActive && styles.bottomLabelActive]}>{short}</Text>
           </Pressable>
         );
@@ -258,7 +259,7 @@ function MainNavigator() {
         
         <View style={styles.logoContainer}>
           <TouchableOpacity onPress={() => setIsCollapsed(!isCollapsed)} activeOpacity={0.7} style={styles.toggleBtn} accessibilityRole="button" accessibilityLabel={isCollapsed ? 'Expandir menu' : 'Menu'}>
-            {isCollapsed ? <Menu size={28} color={colors.disponivel} /> : <GraduationCap size={28} color={colors.disponivel} />}
+            {isCollapsed ? <Menu size={28} color={colors.primary} /> : <GraduationCap size={28} color={colors.primary} />}
           </TouchableOpacity>
           {!isCollapsed && (
             <FadeInView offsetY={0} offsetX={-8} duration={260} delay={80} style={styles.logoTextWrap}>
@@ -294,7 +295,9 @@ export default function App() {
       <StatusBar style="light" />
       <DisciplinasProvider>
         <FeedbackProvider>
-          <MainNavigator />
+          <AuthGate>
+            <MainNavigator />
+          </AuthGate>
         </FeedbackProvider>
       </DisciplinasProvider>
       <SafeAnalytics />
@@ -353,7 +356,7 @@ const styles = StyleSheet.create({
     bottom: 10,
     width: 3,
     borderRadius: 2,
-    backgroundColor: colors.disponivel,
+    backgroundColor: colors.primary,
   },
   toggleBtn: {
     padding: 4,
@@ -364,7 +367,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   navLabelActive: {
-    color: colors.disponivel,
+    color: colors.primary,
     fontWeight: 'bold',
   },
   navFooter: {
@@ -388,10 +391,10 @@ const styles = StyleSheet.create({
     left: 0,
     height: 48,
     borderRadius: 14,
-    backgroundColor: 'rgba(47, 155, 255, 0.14)',
+    backgroundColor: 'rgba(139, 123, 255, 0.14)',
     pointerEvents: 'none',
   },
   bottomItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, height: 52 },
   bottomLabel: { fontSize: 11, color: colors.textMuted, fontWeight: '600' },
-  bottomLabelActive: { color: colors.disponivel },
+  bottomLabelActive: { color: colors.primary },
 });

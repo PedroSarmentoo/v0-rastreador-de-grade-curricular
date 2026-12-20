@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo E — Neo-brutalista / Gamificado</title>
+<style>
+  :root{--bg:#fff7e0;--ink:#111;--y:#ffd93d;--p:#ff6b9d;--b:#6bcbff;--g:#7dff9a;--v:#b69bff;--o:#ff9a3d}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:"Space Grotesk","Arial Black",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;
+    background-image:radial-gradient(#11111122 1.2px,transparent 1.2px);background-size:18px 18px}
+  .box{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink)}
+  header{display:flex;align-items:center;gap:16px;padding:16px 28px;border-bottom:3px solid var(--ink);background:var(--y);flex-wrap:wrap}
+  .logo{font-size:26px;font-weight:900;letter-spacing:-.03em;background:var(--ink);color:var(--y);padding:2px 12px;transform:rotate(-2deg)}
+  nav{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+  nav button{font:inherit;font-weight:800;border:3px solid var(--ink);background:#fff;border-radius:10px;padding:7px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:.08s}
+  nav button:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+  nav button.on{background:var(--ink);color:#fff;box-shadow:none;transform:translate(3px,3px)}
+  .lvl{display:flex;align-items:center;gap:10px;font-weight:800}
+  .xp{width:140px;height:18px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}.xp i{display:block;height:100%;background:var(--p)}
+  .wrap{max-width:1240px;margin:auto;padding:32px 28px 80px}
+  .view{display:none}.view.on{display:block}
+  h1{font-size:clamp(36px,6vw,68px);line-height:.95;font-weight:900;letter-spacing:-.04em;margin-bottom:8px}
+  h1 mark{background:var(--p);padding:0 10px;border:3px solid var(--ink);display:inline-block;transform:rotate(-1.5deg)}
+  .sub{font-weight:600;margin-bottom:26px}
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .st{padding:18px}
+  .st .v{font-size:54px;font-weight:900;line-height:1;letter-spacing:-.04em}
+  .st .l{font-weight:700;margin-top:6px}
+  .st .pb{height:16px;border:3px solid var(--ink);border-radius:99px;margin-top:12px;background:#fff;overflow:hidden}.st .pb i{display:block;height:100%;background:var(--ink)}
+  .two{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-top:30px}
+  h2{font-size:26px;font-weight:900;margin-bottom:12px;letter-spacing:-.02em}
+  .quest{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:3px dashed #111}
+  .quest:last-child{border:0}
+  .quest .ic{width:42px;height:42px;border:3px solid var(--ink);border-radius:10px;background:var(--o);display:grid;place-items:center;font-weight:900;flex:none}
+  .quest b{flex:1}.quest small{font-weight:700;background:var(--y);border:2px solid var(--ink);border-radius:99px;padding:2px 8px}
+  .badges{display:flex;flex-wrap:wrap;gap:10px}
+  .bdg{border:3px solid var(--ink);border-radius:12px;padding:10px 12px;font-weight:800;background:var(--c);box-shadow:3px 3px 0 var(--ink)}
+  .bdg.off{background:#e8e8e8;opacity:.6}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .pill{border:3px solid var(--ink);border-radius:99px;padding:3px 12px;font-weight:800;background:var(--c)}
+  .sem{margin-bottom:34px}
+  .sem h3{display:inline-block;font-size:24px;font-weight:900;background:var(--ink);color:#fff;padding:4px 16px;border-radius:10px;margin-bottom:16px;transform:rotate(-1deg)}
+  .sem h3 small{color:var(--y);font-size:15px;margin-left:8px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .c{background:var(--c);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:14px;display:flex;flex-direction:column;gap:10px;min-height:118px;justify-content:space-between;cursor:pointer;transition:.1s}
+  .c:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+  .c:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+  .c .t{font-weight:800;line-height:1.2}
+  .c .r{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
+  .c .nn{font-size:30px;font-weight:900;background:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 8px}
+  .c.bloqueada{background-image:repeating-linear-gradient(45deg,#0000 0 8px,#0000001a 8px 16px)}
+  @media(max-width:900px){.row{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.xp{width:90px}header{padding:12px 16px}.wrap{padding:22px 16px 60px}}
+</style>
+</head>
+<body>
+<header><div class="logo">UNIGRADE</div><nav id="nav"></nav><div class="lvl">NÍVEL <span id="lvl"></span><div class="xp"><i id="xp"></i></div></div></header>
+<div class="wrap">
+  <section class="view on" id="home">
+    <h1>Fala, <mark>Pedro!</mark></h1>
+    <p class="sub" id="sub"></p>
+    <div class="row" id="row"></div>
+    <div class="two">
+      <div><h2>🎯 Missões da semana</h2><div class="box" style="padding:8px 18px" id="quests"></div></div>
+      <div><h2>🏆 Conquistas</h2><div class="badges" id="badges"></div></div>
+    </div>
+  </section>
+  <section class="view" id="grade"><h1>Sua <mark>grade</mark></h1><p class="sub">Clique nos cards. Cada disciplina vencida vale XP.</p><div class="legend" id="legend"></div><div id="sems"></div></section>
+  <section class="view" id="acc"><h1>ACC</h1><p class="sub">Tela de exemplo.</p></section>
+  <section class="view" id="eq"><h1>Equivalências</h1><p class="sub">Tela de exemplo.</p></section>
+  <section class="view" id="cfg"><h1>Ajustes</h1><p class="sub">Tela de exemplo.</p></section>
+</div>
+<script src="data.js"></script>
+<script>
+const S=stats(),COL={concluida:'var(--g)',cursando:'var(--y)',disponivel:'var(--b)',bloqueada:'#e0e0e0'};
+const T=[['home','Início'],['grade','Grade'],['acc','ACC'],['eq','Equivalências'],['cfg','Ajustes']];
+const nav=document.getElementById('nav');
+nav.innerHTML=T.map(([k,l],i)=>`<button class="${i?'':'on'}" data-v="${k}">${l}</button>`).join('');
+nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{nav.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v))});
+const xp=S.concluidas*100+S.acc*5, lvl=Math.floor(xp/500)+1;
+document.getElementById('lvl').textContent=lvl;document.getElementById('xp').style.width=(xp%500)/5+'%';
+document.getElementById('sub').textContent=`${xp} XP · faltam ${500-(xp%500)} XP para o nível ${lvl+1}`;
+const card=(c,v,l,p)=>`<div class="box st" style="background:${c}"><div class="v">${v}</div><div class="l">${l}</div>${p!=null?`<div class="pb"><i style="width:${p}%"></i></div>`:''}</div>`;
+document.getElementById('row').innerHTML=card('var(--g)',S.pct+'%','do curso',S.pct)+card('var(--y)',S.cr,'CR acumulado',+S.cr)+card('var(--b)',S.horas+'h','cumpridas',S.horas/S.horasTotal*100)+card('var(--p)',S.acc+'h','de ACC',S.acc/S.accMeta*100);
+document.getElementById('quests').innerHTML=DISC.filter(d=>d.st==='cursando').map(d=>`<div class="quest"><div class="ic">${d.ch}h</div><b>${d.n}</b><small>+100 XP</small></div>`).join('');
+const B=[['🎓 1º sem. completo',1,'var(--g)'],['🔥 2º sem. completo',1,'var(--o)'],['⭐ CR acima de 80',+S.cr>80,'var(--y)'],['📚 50% do curso',S.pct>=50,'var(--b)'],['⏱ 200h de ACC',S.acc>=200,'var(--v)'],['🚀 Formado',0,'var(--p)']];
+document.getElementById('badges').innerHTML=B.map(([l,on,c])=>`<div class="bdg ${on?'':'off'}" style="--c:${c}">${l}</div>`).join('');
+document.getElementById('legend').innerHTML=Object.keys(COL).map(k=>`<span class="pill" style="--c:${COL[k]}">${STATUS_LABEL[k]}</span>`).join('');
+document.getElementById('sems').innerHTML=[1,2,3,4].map(s=>{const l=DISC.filter(d=>d.s===s);
+ return `<div class="sem"><h3>${s}º SEMESTRE<small>${l.filter(d=>d.st==='concluida').length}/${l.length}</small></h3><div class="cards">${l.map(d=>`<div class="c ${d.st}" style="--c:${COL[d.st]}" title="${d.pre?'Pré-req.: '+d.pre.map(nomeDisc).join(', '):'Sem pré-requisitos'}"><div class="t">${d.n}</div><div class="r"><span>${STATUS_LABEL[d.st].toUpperCase()} · ${d.ch}h</span>${d.nota!=null?`<span class="nn">${d.nota}</span>`:''}</div></div>`).join('')}</div></div>`}).join('');
+</script>
+</body>
+</html>

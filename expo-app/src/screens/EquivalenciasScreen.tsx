@@ -198,8 +198,8 @@ export function EquivalenciasScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={[styles.header, { paddingHorizontal: pagePadding, paddingTop: isDesktop ? 28 : 20 }]}>
-        <Text style={styles.title}>Equivalências - Engenharia de Sistemas</Text>
-        <Text style={styles.subtitle}>Encontre matérias em outros cursos que abatem a grade original de Eng. de Sistemas.</Text>
+        <Text style={styles.title}>Equivalências</Text>
+        <Text style={styles.subtitle}>Matérias de outros cursos que abatem a grade original de Engenharia de Sistemas.</Text>
         
         <View style={styles.searchContainer}>
           <Search size={20} color={colors.textMuted} style={styles.searchIcon} />
@@ -227,9 +227,14 @@ export function EquivalenciasScreen() {
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.resumoText}>
-          {resumoConcluidas.concluidas} de {resumoConcluidas.totalCorrespondentes} disciplinas já concluídas na sua grade.
-        </Text>
+        <View style={styles.resumoBox}>
+          <View style={styles.resumoTrilho}>
+            <View style={[styles.resumoBarra, { width: `${resumoConcluidas.totalCorrespondentes > 0 ? Math.round((resumoConcluidas.concluidas / resumoConcluidas.totalCorrespondentes) * 100) : 0}%` }]} />
+          </View>
+          <Text style={styles.resumoText}>
+            {resumoConcluidas.concluidas} de {resumoConcluidas.totalCorrespondentes} disciplinas já concluídas na sua grade.
+          </Text>
+        </View>
       </View>
 
       <SectionList
@@ -266,7 +271,7 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: 20,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
@@ -284,11 +289,11 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceLight,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
-    paddingHorizontal: 12,
+    borderRadius: 12,
+    paddingHorizontal: 14,
   },
   searchIcon: {
     marginRight: 8,
@@ -312,7 +317,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   filterChipActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: 'rgba(139, 123, 255, 0.18)',
     borderColor: colors.primary,
   },
   filterChipText: {
@@ -321,12 +326,14 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   filterChipTextActive: {
-    color: colors.onAccent,
+    color: colors.text,
   },
+  resumoBox: { marginTop: 14, gap: 8 },
+  resumoTrilho: { height: 4, borderRadius: 2, backgroundColor: colors.surfaceLight, overflow: 'hidden' },
+  resumoBarra: { height: '100%', backgroundColor: colors.primary, borderRadius: 2 },
   resumoText: {
     fontSize: 12,
     color: colors.textMuted,
-    marginTop: 8,
   },
   listContent: {
     padding: 16,
@@ -340,9 +347,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 13,
     fontWeight: '700',
-    color: colors.text,
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
   },
   card: {
     backgroundColor: colors.surface,
@@ -352,7 +361,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardConcluida: {
-    opacity: 0.7,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.concluida,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -414,7 +424,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 8,
     borderLeftWidth: 3,
-    borderLeftColor: colors.disponivel,
+    borderLeftColor: colors.primary,
   },
   opcaoMain: {
     flexDirection: 'row',
@@ -430,17 +440,17 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   cursoTag: {
-    backgroundColor: colors.disponivelBg,
+    backgroundColor: 'rgba(139, 123, 255, 0.14)',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.disponivelBorder,
+    borderColor: 'rgba(139, 123, 255, 0.4)',
   },
   cursoTagText: {
     fontSize: 10,
     fontWeight: 'bold',
-    color: colors.disponivel,
+    color: colors.primary,
   },
   opcaoMeta: {
     fontSize: 12,
@@ -449,10 +459,10 @@ const styles = StyleSheet.create({
   footerContainer: {
     marginTop: 20,
     padding: 16,
-    backgroundColor: 'rgba(47, 155, 255, 0.05)',
-    borderRadius: 8,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(47, 155, 255, 0.2)',
+    borderColor: colors.border,
   },
   footerText: {
     fontSize: 13,

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo L — Mapa de dependências</title>
+<style>
+  :root{--bg:#09090b;--card:#111114;--card2:#18181c;--bd:#26262b;--tx:#fafafa;--mu:#9a9aa5;--ac:#8b7bff;--acbg:#8b7bff1f;
+    --ok:#4ade80;--run:#fbbf24;--av:#60a5fa;--lk:#6b6b76}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Inter,ui-sans-serif,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh;font-size:14px}
+  aside{width:236px;border-right:1px solid var(--bd);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;flex:none}
+  .brand{display:flex;gap:10px;align-items:center;font-weight:650;padding:8px;margin-bottom:10px}
+  .logo{width:28px;height:28px;border-radius:8px;background:var(--ac);display:grid;place-items:center;color:#0b0820;font-weight:800;font-size:13px}
+  .nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--mu);border:0;background:none;font:inherit;cursor:pointer;width:100%;text-align:left}
+  .nav:hover{background:var(--card2);color:var(--tx)}.nav.on{background:var(--acbg);color:var(--tx)}
+  .nav svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}.nav.on svg{stroke:var(--ac)}
+  .sp{flex:1}
+  .pr{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:8px}
+  .pr b{font-size:12px;color:var(--mu);font-weight:500;display:flex;justify-content:space-between}
+  .pr .bar{height:5px;background:var(--card2);border-radius:9px;margin-top:8px;overflow:hidden}.pr .bar i{display:block;height:100%;background:var(--ac)}
+  .user{display:flex;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid var(--bd)}
+  .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#5b4bd6);display:grid;place-items:center;font-weight:700;font-size:12px}
+  .user small{display:block;color:var(--mu);font-size:12px}
+  main{flex:1;min-width:0}
+  header{display:flex;align-items:center;gap:14px;padding:12px 28px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:#09090bd9;backdrop-filter:blur(10px);z-index:5}
+  header h1{font-size:15px;font-weight:600}
+  .wrap{padding:24px 28px 60px}
+  .view{display:none}.view.on{display:block}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+  h2{font-size:14px;font-weight:600}.sub{color:var(--mu);font-size:12.5px;margin:2px 0 14px}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1150px}
+  .kpi .l{color:var(--mu);font-size:13px;display:flex;justify-content:space-between;gap:8px}.kpi .l span{color:var(--ok);font-size:12px;white-space:nowrap}
+  .kpi .v{font-size:30px;font-weight:700;letter-spacing:-.03em;margin:8px 0 4px}.kpi .f{color:var(--mu);font-size:12px}
+  .row2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:14px;max-width:1150px}
+  /* caminho crítico */
+  .chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cn{background:var(--card2);border:1px solid var(--bd);border-radius:9px;padding:7px 11px;font-size:13px;display:flex;gap:7px;align-items:center}
+  .arrow{color:var(--mu)}
+  .lead{padding:12px;border-radius:10px;background:var(--acbg);border:1px solid #8b7bff44;margin-bottom:14px;line-height:1.5}
+  .lead b{color:var(--ac)}
+  .tl{position:relative;padding-left:20px}.tl::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--bd)}
+  .ti{position:relative;padding-bottom:16px}.ti::before{content:"";position:absolute;left:-20px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid var(--card)}
+  .ti b{display:block}.ti small{color:var(--mu)}
+  /* mapa */
+  .bar2{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .hint{color:var(--mu);font-size:13px}
+  .chip{border:1px solid var(--bd);background:none;color:var(--mu);border-radius:8px;padding:5px 11px;font:inherit;cursor:pointer;font-size:13px}
+  .chip.on{background:var(--acbg);border-color:var(--ac);color:var(--tx)}
+  .lg{margin-left:auto;display:flex;gap:14px;color:var(--mu);font-size:12.5px}.lg u{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .map{position:relative;overflow:auto;border:1px solid var(--bd);border-radius:14px;background:radial-gradient(#26262b 1px,transparent 1px) 0 0/22px 22px,var(--card);padding:0}
+  .stage{position:relative}
+  .stage svg{position:absolute;inset:0;pointer-events:none}
+  .colh{position:absolute;top:14px;font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+  .n{position:absolute;width:236px;height:60px;background:var(--card2);border:1px solid var(--bd);border-radius:11px;padding:8px 12px 8px 14px;cursor:pointer;transition:opacity .2s,border-color .15s,box-shadow .15s;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+  .n::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+  .n:hover{border-color:#52525b}
+  .n .t{font-size:12.5px;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .n .m{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:3px}
+  .n .m b{color:var(--tx)}
+  .n.sel{border-color:var(--ac);box-shadow:0 0 0 3px var(--acbg)}
+  .n.rel{border-color:#8b7bff88}
+  .dim .n:not(.rel):not(.sel){opacity:.25}
+  .edge{fill:none;stroke:#3a3a42;stroke-width:1.4;transition:.2s}
+  .dim .edge{opacity:.08}.dim .edge.hl{opacity:1;stroke:#8b7bff;stroke-width:2.2}
+  .info{position:sticky;left:0}
+  .detail{margin-top:14px;display:none;gap:16px;align-items:center;flex-wrap:wrap}
+  .detail.on{display:flex}
+  .detail .nm{font-weight:600;font-size:15px}
+  .tag{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:2px 9px;border:1px solid var(--bd);border-radius:99px}
+  .dot{width:8px;height:8px;border-radius:50%}
+  @media(max-width:900px){
+    body{display:block}
+    aside{position:fixed;bottom:0;top:auto;left:0;right:0;width:auto;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--bd);background:var(--bg);z-index:10;padding:6px;justify-content:space-around}
+    aside .brand,aside .pr,aside .user,aside .sp{display:none}
+    .nav{flex-direction:column;gap:3px;font-size:11px;align-items:center;padding:8px 6px;width:auto}
+    .wrap{padding:16px 16px 90px}header{padding:12px 16px}.grid4{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}.lg{display:none}
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo">U</div>UniGrade</div>
+  <div id="nav"></div><div class="sp"></div>
+  <div class="pr"><b>Formatura <span id="pp"></span></b><div class="bar"><i id="pbar"></i></div></div>
+  <div class="user"><div class="av">P</div><div>Pedro<small>Sist. de Informação</small></div></div>
+</aside>
+<main>
+  <header><h1 id="title">Início</h1></header>
+  <div class="wrap">
+    <section class="view on" id="home">
+      <div class="grid4" id="kpis"></div>
+      <div class="row2">
+        <div class="card"><h2>Caminho crítico</h2><p class="sub">A maior sequência de pré-requisitos que ainda falta — define o mínimo de semestres até formar</p><div class="lead" id="lead"></div><div class="chain" id="chain"></div></div>
+        <div class="card"><h2>Projeção até a formatura</h2><p class="sub">Se mantiver o ritmo de 8 disciplinas por semestre</p><div class="tl" id="tl"></div></div>
+      </div>
+    </section>
+    <section class="view" id="grade">
+      <div class="bar2"><span class="hint" id="hint">Clique numa disciplina para ver o que ela exige e o que ela libera.</span>
+        <button class="chip on" id="reset" style="display:none">Limpar seleção</button>
+        <div class="lg" id="lg"></div></div>
+      <div class="map" id="mapbox"><div class="stage" id="stage"></div></div>
+      <div class="card detail" id="detail"></div>
+    </section>
+    <section class="view" id="acc"><div class="card"><h2>Atividades ACC</h2><p class="sub">Tela de exemplo.</p></div></section>
+    <section class="view" id="eq"><div class="card"><h2>Equivalências</h2><p class="sub">Tela de exemplo.</p></div></section>
+    <section class="view" id="cfg"><div class="card"><h2>Ajustes</h2><p class="sub">Tela de exemplo.</p></div></section>
+  </div>
+</main>
+<script src="data.js"></script>
+<script>
+const S=stats(),COR={concluida:'#4ade80',cursando:'#fbbf24',disponivel:'#60a5fa',bloqueada:'#6b6b76'};
+const ICON={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',grade:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 6C13 6 13 12 15.5 12M8.5 18C13 18 13 12 15.5 12"/>',acc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6"/>',eq:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',cfg:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'};
+const T=[['home','Início'],['grade','Mapa da grade'],['acc','Atividades ACC'],['eq','Equivalências'],['cfg','Ajustes']];
+const nav=document.getElementById('nav');
+nav.innerHTML=T.map(([k,l],i)=>`<button class="nav ${i?'':'on'}" data-v="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('');
+nav.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{const v=b.dataset.v;nav.querySelectorAll('.nav').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.getElementById('title').textContent=T.find(t=>t[0]===v)[1];if(v==='grade')drawMap()});
+document.getElementById('pp').textContent=S.pct+'%';document.getElementById('pbar').style.width=S.pct+'%';
+const by=Object.fromEntries(DISC.map(d=>[d.id,d]));
+// caminho crítico: maior cadeia de não-concluídas
+const memo={};const depth=id=>{if(memo[id]!=null)return memo[id];const d=by[id];if(d.st==='concluida')return memo[id]={n:0,path:[]};
+ let best={n:0,path:[]};(d.pre||[]).forEach(p=>{const r=depth(p);if(r.n>best.n)best=r});return memo[id]={n:best.n+1,path:[...best.path,id]}};
+let crit={n:0,path:[]};DISC.forEach(d=>{const r=depth(d.id);if(r.n>crit.n)crit=r});
+const falt=S.total-S.concluidas,minSem=Math.max(crit.n,Math.ceil(falt/8));
+const _cum=n=>{const a=DISC.filter(d=>d.s<=n&&d.nota!=null);return a.reduce((x,d)=>x+d.nota*d.ch,0)/a.reduce((x,d)=>x+d.ch,0)};const _dl=_cum(3)-_cum(2),_ds=(_dl>=0?'↗ +':'↘ −')+Math.abs(_dl).toFixed(2).replace('.',',');
+const kp=(l,v,b,f)=>`<div class="card kpi"><div class="l">${l}<span>${b}</span></div><div class="v">${v}</div><div class="f">${f}</div></div>`;
+document.getElementById('kpis').innerHTML=kp('Curso concluído',S.pct+'%','↗ '+S.concluidas+'/'+S.total,S.horas+'h de '+S.horasTotal+'h')+kp('CR acumulado',S.cr,_ds,'Ponderado por carga horária')+kp('Cursando agora',S.cursando,'2026.2','Mais '+S.disponiveis+' disponíveis')+kp('Semestres restantes','≥ '+minSem,'caminho crítico','Cadeia mais longa: '+crit.n+' disciplinas');
+document.getElementById('lead').innerHTML=`Mesmo com carga máxima, você precisa de pelo menos <b>${crit.n} semestres</b> por causa desta sequência. Atrasar qualquer uma delas atrasa a formatura.`;
+document.getElementById('chain').innerHTML=crit.path.map((id,i)=>`${i?'<span class="arrow">→</span>':''}<span class="cn"><i class="dot" style="background:${COR[by[id].st]}"></i>${by[id].n}</span>`).join('');
+let r=falt,sem=0,h='';const done=['2026.2'];
+[['2026.2','Em andamento','var(--run)']].forEach(([p,l,c])=>h+=`<div class="ti" style="--c:${c}"><b>${p} · ${l}</b><small>${S.cursando} disciplinas</small></div>`);
+r-=S.cursando;let yr=2027,half=1;
+while(r>0&&sem<5){const n=Math.min(8,r);h+=`<div class="ti" style="--c:var(--av)"><b>${yr}.${half} · Planejado</b><small>${n} disciplinas</small></div>`;r-=n;sem++;if(half===1)half=2;else{half=1;yr++}}
+h+=`<div class="ti" style="--c:var(--ok)"><b>${half===1?yr-1:yr}.${half===1?2:1} · Formatura prevista</b><small>com ACC completa</small></div>`;
+document.getElementById('tl').innerHTML=h;
+// mapa
+const CW=236,GAP=84,RH=60,RG=12,LP=24,TP=48;
+document.getElementById('lg').innerHTML=['concluida','cursando','disponivel','bloqueada'].map(k=>`<span><u style="background:${COR[k]}"></u>${STATUS_LABEL[k]}</span>`).join('');
+let selId=null;
+const anc=(id,s=new Set())=>{(by[id].pre||[]).forEach(p=>{if(!s.has(p)){s.add(p);anc(p,s)}});return s};
+const des=(id,s=new Set())=>{DISC.filter(x=>(x.pre||[]).includes(id)).forEach(x=>{if(!s.has(x.id)){s.add(x.id);des(x.id,s)}});return s};
+function drawMap(){
+ const pos={};[1,2,3,4].forEach(s=>DISC.filter(d=>d.s===s).forEach((d,i)=>pos[d.id]={x:LP+(s-1)*(CW+GAP),y:TP+i*(RH+RG)}));
+ const W=LP*2+4*CW+3*GAP,H=TP+8*(RH+RG)+10;
+ const rel=selId?new Set([selId,...anc(selId),...des(selId)]):null;
+ let edges='';DISC.forEach(d=>(d.pre||[]).forEach(p=>{const a=pos[p],b=pos[d.id],x1=a.x+CW,y1=a.y+RH/2,x2=b.x,y2=b.y+RH/2,mx=(x1+x2)/2;
+   const hl=rel&&rel.has(p)&&rel.has(d.id);edges+=`<path class="edge ${hl?'hl':''}" d="M${x1},${y1}C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`}));
+ const heads=[1,2,3,4].map(s=>`<div class="colh" style="left:${LP+(s-1)*(CW+GAP)}px">${s}º semestre · ${DISC.filter(d=>d.s===s&&d.st==='concluida').length}/${DISC.filter(d=>d.s===s).length}</div>`).join('');
+ const nodes=DISC.map(d=>`<div class="n ${selId===d.id?'sel':''} ${rel&&rel.has(d.id)&&selId!==d.id?'rel':''}" style="left:${pos[d.id].x}px;top:${pos[d.id].y}px;--c:${COR[d.st]}" onclick="pick('${d.id}')"><div class="t">${d.n}</div><div class="m"><span>${STATUS_LABEL[d.st]} · ${d.ch}h</span>${d.nota!=null?`<b>${d.nota}</b>`:''}</div></div>`).join('');
+ const st=document.getElementById('stage');st.className='stage '+(rel?'dim':'');st.style.cssText=`width:${W}px;height:${H}px`;
+ st.innerHTML=`<svg width="${W}" height="${H}">${edges}</svg>${heads}${nodes}`;
+ document.getElementById('reset').style.display=selId?'':'none';
+ const dt=document.getElementById('detail');
+ if(selId){const d=by[selId],a=[...anc(selId)].filter(i=>by[i].st!=='concluida'),u=des(selId);dt.className='card detail on';
+  dt.innerHTML=`<div><div class="nm">${d.n}</div><span class="tag"><i class="dot" style="background:${COR[d.st]}"></i>${STATUS_LABEL[d.st]}</span></div><div><small style="color:var(--mu)">Falta cursar antes</small><div style="font-weight:600">${a.length?a.map(nomeDisc).join(', '):'Nada — pré-requisitos cumpridos'}</div></div><div><small style="color:var(--mu)">Libera ao concluir</small><div style="font-weight:600">${u.size} disciplina${u.size===1?'':'s'}</div></div>`}
+ else dt.className='card detail'}
+function pick(id){selId=selId===id?null:id;drawMap()}
+document.getElementById('reset').onclick=()=>{selId=null;drawMap()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){selId=null;drawMap()}});
+drawMap();
+</script>
+</body>
+</html>

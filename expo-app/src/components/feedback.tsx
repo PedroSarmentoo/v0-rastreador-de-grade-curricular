@@ -141,7 +141,7 @@ function ConfirmDialog({ opts, onResult }: { opts: ConfirmOptions | null; onResu
             { transform: [{ scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) }] },
           ]}
         >
-          <View style={[styles.dialogIcon, { backgroundColor: shown.destructive ? 'rgba(255, 90, 110,0.12)' : 'rgba(47, 155, 255,0.12)' }]}>
+          <View style={[styles.dialogIcon, { backgroundColor: shown.destructive ? 'rgba(255, 90, 110,0.12)' : 'rgba(96, 165, 250,0.12)' }]}>
             {shown.destructive ? <AlertTriangle size={24} color={accent} /> : <Info size={24} color={accent} />}
           </View>
           <Text style={styles.dialogTitle}>{shown.title}</Text>

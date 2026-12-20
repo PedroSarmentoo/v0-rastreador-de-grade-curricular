@@ -70,7 +70,7 @@ export function BackupCard() {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <DatabaseBackup size={20} color={colors.concluida} />
+        <DatabaseBackup size={20} color={colors.primary} />
         <Text style={styles.title}>Backup dos seus dados</Text>
       </View>
       <Text style={styles.text}>
@@ -98,7 +98,7 @@ export function BackupCard() {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.border,
     padding: 16,
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
   },
-  btnPrimary: { backgroundColor: colors.concluida },
+  btnPrimary: { backgroundColor: colors.primary },
   btnPrimaryText: { color: colors.onAccent, fontWeight: '700', fontSize: 14 },
   btnSecondary: { backgroundColor: colors.surfaceLight, borderWidth: 1, borderColor: colors.border },
   btnSecondaryText: { color: colors.text, fontWeight: '600', fontSize: 14 },

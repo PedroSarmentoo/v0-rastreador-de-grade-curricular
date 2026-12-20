@@ -102,7 +102,7 @@ export function NuvemCard() {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <Cloud size={20} color={colors.concluida} />
+        <Cloud size={20} color={colors.primary} />
         <Text style={styles.title}>Sincronizar na nuvem</Text>
       </View>
 
@@ -163,7 +163,7 @@ export function NuvemCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 16, marginBottom: 16 },
+  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 16, marginBottom: 16 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   title: { fontSize: 16, fontWeight: '700', color: colors.text },
   text: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 },
   input: { flexGrow: 2, flexBasis: 200, backgroundColor: colors.surfaceLight, borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, color: colors.text, fontSize: 14 },
   btn: { flexGrow: 1, flexBasis: 160, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, borderRadius: 10 },
-  btnPrimary: { backgroundColor: colors.concluida },
+  btnPrimary: { backgroundColor: colors.primary },
   btnPrimaryText: { color: colors.onAccent, fontWeight: '700', fontSize: 14 },
   btnSecondary: { backgroundColor: colors.surfaceLight, borderWidth: 1, borderColor: colors.border },
   btnSecondaryText: { color: colors.text, fontWeight: '600', fontSize: 14 },

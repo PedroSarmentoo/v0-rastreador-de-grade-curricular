@@ -36,7 +36,7 @@ export function AvisoLogin({ onAbrirConfiguracoes }: { onAbrirConfiguracoes: () 
 }
 
 const styles = StyleSheet.create({
-  box: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', backgroundColor: 'rgba(255, 176, 32, 0.1)', borderWidth: 1, borderColor: 'rgba(255, 176, 32, 0.35)', borderRadius: 14, padding: 14, marginBottom: 16 },
+  box: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', backgroundColor: 'rgba(251, 191, 36, 0.1)', borderWidth: 1, borderColor: 'rgba(251, 191, 36, 0.35)', borderRadius: 14, padding: 14, marginBottom: 16 },
   text: { color: colors.text, fontSize: 13, lineHeight: 19 },
   bold: { fontWeight: '700' },
   btn: { alignSelf: 'flex-start', marginTop: 10, backgroundColor: colors.cursando, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 8 },

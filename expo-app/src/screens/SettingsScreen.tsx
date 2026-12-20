@@ -116,7 +116,7 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
         <View style={isWide ? styles.coluna : undefined}>
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <User size={20} color={colors.disponivel} />
+            <User size={20} color={colors.primary} />
             <Text style={styles.sectionTitle}>Perfil Acadêmico</Text>
           </View>
 
@@ -252,10 +252,10 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
                   onPress={() => setCursoTemporario(curso)}
                 >
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                    <BookOpen size={20} color={cursoTemporario === curso ? colors.disponivel : colors.textMuted} />
-                    <Text style={[styles.cursoOptionText, cursoTemporario === curso && { color: colors.disponivel, fontWeight: 'bold' }]}>{curso}</Text>
+                    <BookOpen size={20} color={cursoTemporario === curso ? colors.primary : colors.textMuted} />
+                    <Text style={[styles.cursoOptionText, cursoTemporario === curso && { color: colors.primary, fontWeight: 'bold' }]}>{curso}</Text>
                   </View>
-                  {cursoTemporario === curso && <Check size={20} color={colors.disponivel} />}
+                  {cursoTemporario === curso && <Check size={20} color={colors.primary} />}
                 </TouchableOpacity>
               ))}
 
@@ -265,12 +265,12 @@ export function SettingsScreen({ onNavigateToGrade }: SettingsScreenProps) {
                 onPress={() => setCursoTemporario('Outro')}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <PlusCircle size={20} color={cursoTemporario === 'Outro' ? colors.disponivel : colors.textMuted} />
-                  <Text style={[styles.cursoOptionText, cursoTemporario === 'Outro' && { color: colors.disponivel, fontWeight: 'bold' }]}>
+                  <PlusCircle size={20} color={cursoTemporario === 'Outro' ? colors.primary : colors.textMuted} />
+                  <Text style={[styles.cursoOptionText, cursoTemporario === 'Outro' && { color: colors.primary, fontWeight: 'bold' }]}>
                     Adicionar Outro Curso...
                   </Text>
                 </View>
-                {cursoTemporario === 'Outro' && <Check size={20} color={colors.disponivel} />}
+                {cursoTemporario === 'Outro' && <Check size={20} color={colors.primary} />}
               </TouchableOpacity>
 
             </ScrollView>
@@ -336,28 +336,28 @@ const styles = StyleSheet.create({
   scrollView: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
   header: { marginBottom: 24, marginTop: 8 },
-  headerTitle: { fontSize: 28, fontWeight: 'bold', color: colors.text },
+  headerTitle: { fontSize: 22, fontWeight: '700', color: colors.text },
   headerSubtitle: { fontSize: 14, color: colors.textMuted },
   section: { marginBottom: 24 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  sectionTitle: { fontSize: 16, fontWeight: '600', color: colors.textMuted, textTransform: 'uppercase' },
-  card: { backgroundColor: colors.surface, borderRadius: 16, padding: 20, borderWidth: 1, borderColor: colors.border },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 1 },
+  card: { backgroundColor: colors.surface, borderRadius: 14, padding: 20, borderWidth: 1, borderColor: colors.border },
   label: { fontSize: 14, color: colors.text, marginBottom: 8, fontWeight: '500' },
   input: { backgroundColor: colors.surfaceLight, borderRadius: 10, padding: 12, color: colors.text, fontSize: 16, borderWidth: 1, borderColor: colors.border },
   selectInput: { backgroundColor: colors.surfaceLight, borderRadius: 10, padding: 16, borderWidth: 1, borderColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   selectText: { color: colors.text, fontSize: 15, fontWeight: '500' },
   cursoOption: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surfaceLight, marginBottom: 8 },
-  cursoOptionSelected: { borderColor: colors.disponivel, backgroundColor: colors.disponivelBg },
+  cursoOptionSelected: { borderColor: colors.primary, backgroundColor: 'rgba(139, 123, 255, 0.12)' },
   cursoOptionText: { color: colors.text, fontSize: 16 },
   modalFooter: { marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
-  confirmButton: { backgroundColor: colors.disponivel, paddingVertical: 16, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: colors.disponivel },
+  confirmButton: { backgroundColor: colors.primary, paddingVertical: 16, borderRadius: 12, alignItems: 'center', borderWidth: 1, borderColor: colors.primary },
   confirmButtonText: { color: colors.onAccent, fontSize: 16, fontWeight: 'bold' },
   aboutContainer: { marginTop: 32, alignItems: 'center', paddingTop: 24, borderTopWidth: 1, borderTopColor: colors.border },
   aboutTitle: { fontSize: 16, fontWeight: '600', color: colors.text, marginBottom: 8 },
   aboutText: { fontSize: 14, color: colors.textMuted },
-  actionButton: { backgroundColor: colors.surface, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
+  actionButton: { backgroundColor: colors.surface, padding: 16, borderRadius: 12, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
   actionButtonText: { color: colors.text, fontSize: 16, fontWeight: '500' },
-  resetButton: { backgroundColor: 'rgba(255, 90, 110, 0.08)', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255, 90, 110, 0.3)', alignItems: 'center', marginTop: 12 },
+  resetButton: { backgroundColor: 'rgba(248, 113, 113, 0.08)', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(248, 113, 113, 0.3)', alignItems: 'center', marginTop: 12 },
   resetButtonText: { color: colors.error, fontSize: 15, fontWeight: '600' },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   modalContent: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, borderColor: colors.border },

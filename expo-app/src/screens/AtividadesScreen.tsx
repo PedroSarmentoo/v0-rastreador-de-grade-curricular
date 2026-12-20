@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TextInput, Switch, TouchableOpacity, ScrollView
 import { AppModal, AnimatedProgressBar, FadeInView, webTransition } from '../components/animations';
 import { useFeedback } from '../components/feedback';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Files, ChevronDown, CheckCircle, Paperclip, FileText, Trash2, X, Edit2, Plus, Save, Search } from 'lucide-react-native';
+import { ChevronDown, CheckCircle, Paperclip, FileText, Trash2, X, Edit2, Plus, Save, Search } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { salvarAnexo, abrirAnexo, AnexoPerdidoError } from '../utils/anexos';
 import { useLayout } from '../theme/layout';
@@ -250,7 +250,7 @@ export function AtividadesScreen() {
               style={styles.docBadge}
               onPress={() => handleOpenDocument(item.uriDocumento)}
             >
-              <FileText size={14} color={colors.disponivel} />
+              <FileText size={14} color={colors.primary} />
               <Text style={styles.docName} numberOfLines={1}>Ver Anexo</Text>
             </TouchableOpacity>
           )}
@@ -261,7 +261,7 @@ export function AtividadesScreen() {
           <Edit2 size={20} color={colors.textMuted} />
         </TouchableOpacity>
         <TouchableOpacity onPress={onRemover} style={styles.actionButton}>
-          <Trash2 size={20} color={'#ff5a6e'} />
+          <Trash2 size={20} color={'#f87171'} />
         </TouchableOpacity>
       </View>
     </FadeInView>
@@ -272,8 +272,28 @@ export function AtividadesScreen() {
       <ScrollView contentContainerStyle={[styles.container, { padding: pagePadding, paddingTop: isDesktop ? 28 : 16 }]} showsVerticalScrollIndicator={isDesktop}>
         
         <View style={styles.header}>
-          <Files size={28} color={colors.disponivel} />
-          <Text style={styles.title}>Atividades Complementares</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title}>Atividades Complementares</Text>
+            <Text style={styles.subtitulo}>ACC e AIEX com horas, comprovantes e limites por modalidade</Text>
+          </View>
+        </View>
+
+        <View style={styles.resumo}>
+          <View style={styles.resumoCard}>
+            <Text style={styles.resumoLabel}>ACC cumpridas</Text>
+            <Text style={styles.resumoValor}>{horasTotaisAcc}h</Text>
+            <Text style={styles.resumoSub}>de 200h · {Math.min(100, Math.round((horasTotaisAcc / 200) * 100))}%</Text>
+          </View>
+          <View style={styles.resumoCard}>
+            <Text style={styles.resumoLabel}>Faltam</Text>
+            <Text style={[styles.resumoValor, { color: horasTotaisAcc >= 200 ? colors.concluida : colors.text }]}>{Math.max(0, 200 - horasTotaisAcc)}h</Text>
+            <Text style={styles.resumoSub}>{horasTotaisAcc >= 200 ? 'meta atingida 🎉' : 'para completar a ACC'}</Text>
+          </View>
+          <View style={styles.resumoCard}>
+            <Text style={styles.resumoLabel}>Lançamentos</Text>
+            <Text style={styles.resumoValor}>{(atividades.listaAcc || []).length + (atividades.temAiex ? (atividades.listaAiex || []).length : 0)}</Text>
+            <Text style={styles.resumoSub}>{atividades.temAiex ? `AIEX ${horasTotaisAiex}/400h` : 'AIEX desativada'}</Text>
+          </View>
         </View>
 
         {/* ===================== ACC ===================== */}
@@ -285,13 +305,15 @@ export function AtividadesScreen() {
           
           <AnimatedProgressBar
             progress={(horasTotaisAcc / 200) * 100}
-            color={colors.cursando}
-            trackColor={colors.background}
-            height={8}
+            color={colors.primary}
+            trackColor={colors.surfaceLight}
+            height={6}
             delay={150}
             style={{ marginBottom: 16 }}
           />
 
+          <View style={isDesktop ? styles.duasColunas : undefined}>
+          <View style={isDesktop ? styles.colForm : undefined}>
           <View style={[styles.formCard, editandoAccId && { borderColor: colors.cursando }]}>
             <TouchableOpacity 
               style={styles.selectBtn} 
@@ -341,7 +363,7 @@ export function AtividadesScreen() {
             
             {regraAccSelecionada && (
               <Text style={styles.ruleInfoText}>
-                Regra: {regraAccSelecionada.paridadeDescricao} {' | '} Máx: {regraAccSelecionada.ch_maxima_descricao} {' | '} Restam: <Text style={{fontWeight: '700', color: getHorasRestantesRegra(regraAccSelecionada.id, regraAccSelecionada.ch_maxima, editandoAccId || undefined) > 0 ? colors.disponivel : colors.textMuted}}>{getHorasRestantesRegra(regraAccSelecionada.id, regraAccSelecionada.ch_maxima, editandoAccId || undefined)}h</Text>
+                Regra: {regraAccSelecionada.paridadeDescricao} {' | '} Máx: {regraAccSelecionada.ch_maxima_descricao} {' | '} Restam: <Text style={{fontWeight: '700', color: getHorasRestantesRegra(regraAccSelecionada.id, regraAccSelecionada.ch_maxima, editandoAccId || undefined) > 0 ? colors.primary : colors.textMuted}}>{getHorasRestantesRegra(regraAccSelecionada.id, regraAccSelecionada.ch_maxima, editandoAccId || undefined)}h</Text>
               </Text>
             )}
 
@@ -365,6 +387,8 @@ export function AtividadesScreen() {
             </View>
           </View>
 
+          </View>
+          <View style={isDesktop ? styles.colLista : undefined}>
           {/* ================= BARRA DE BUSCA ACC ================= */}
           <View style={styles.searchContainer}>
             <Search size={20} color={colors.textMuted} style={styles.searchIcon} />
@@ -395,6 +419,8 @@ export function AtividadesScreen() {
               () => handleDeleteAcc(a.id)
             ))}
           </View>
+          </View>
+          </View>
         </View>
 
         {/* ===================== AIEX ===================== */}
@@ -404,8 +430,8 @@ export function AtividadesScreen() {
             <Switch 
               value={atividades.temAiex}
               onValueChange={(val) => setAtividades(prev => ({ ...prev, temAiex: val }))}
-              trackColor={{ false: colors.border, true: colors.disponivelBg }}
-              thumbColor={atividades.temAiex ? colors.disponivel : colors.textMuted}
+              trackColor={{ false: colors.border, true: 'rgba(139, 123, 255, 0.35)' }}
+              thumbColor={atividades.temAiex ? colors.primary : colors.textMuted}
             />
           </View>
 
@@ -416,7 +442,7 @@ export function AtividadesScreen() {
               </View>
               <AnimatedProgressBar
                 progress={(horasTotaisAiex / 400) * 100}
-                color={colors.disponivel}
+                color={colors.primary}
                 trackColor={colors.background}
                 height={8}
                 style={{ marginBottom: 16 }}
@@ -535,7 +561,7 @@ export function AtividadesScreen() {
                     key={rule.id}
                     style={[
                       styles.ruleOptionBtn,
-                      regraAccSelecionada?.id === rule.id && { borderColor: colors.disponivel, backgroundColor: colors.disponivelBg },
+                      regraAccSelecionada?.id === rule.id && { borderColor: colors.primary, backgroundColor: 'rgba(139, 123, 255, 0.12)' },
                       restam <= 0 && { opacity: 0.6 }
                     ]}
                     onPress={() => {
@@ -548,11 +574,11 @@ export function AtividadesScreen() {
                     }}
                   >
                     <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start'}}>
-                      <Text style={[styles.ruleOptionTitle, regraAccSelecionada?.id === rule.id && { color: colors.disponivel }, { flex: 1, paddingRight: 8 }]}>
+                      <Text style={[styles.ruleOptionTitle, regraAccSelecionada?.id === rule.id && { color: colors.primary }, { flex: 1, paddingRight: 8 }]}>
                         {rule.modalidade}
                       </Text>
                       <View style={{alignItems: 'flex-end'}}>
-                        <Text style={[styles.ruleOptionDesc, {fontWeight: '600', color: restam > 0 ? colors.disponivel : colors.textMuted}]}>
+                        <Text style={[styles.ruleOptionDesc, {fontWeight: '600', color: restam > 0 ? colors.primary : colors.textMuted}]}>
                           Restam: {restam}h
                         </Text>
                       </View>
@@ -577,6 +603,15 @@ const styles = StyleSheet.create({
   container: { padding: 16, paddingBottom: 60 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 }, 
   title: { fontSize: 22, fontWeight: '700', color: colors.text, flexShrink: 1 },
+  subtitulo: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  resumo: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
+  resumoCard: { flexGrow: 1, flexBasis: 180, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 16 },
+  resumoLabel: { fontSize: 13, color: colors.textMuted },
+  resumoValor: { fontSize: 28, fontWeight: '800', color: colors.text, letterSpacing: -0.5, marginVertical: 4 },
+  resumoSub: { fontSize: 12, color: colors.textMuted },
+  duasColunas: { flexDirection: 'row', gap: 20, alignItems: 'flex-start' },
+  colForm: { flex: 1, minWidth: 0 },
+  colLista: { flex: 1, minWidth: 0 },
   
   // --- ESTILOS DA BARRA DE BUSCA ---
   searchContainer: {
@@ -603,7 +638,7 @@ const styles = StyleSheet.create({
   },
   // ---------------------------------
 
-  sectionBlock: { backgroundColor: colors.surface, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
+  sectionBlock: { backgroundColor: colors.surface, padding: 18, borderRadius: 14, borderWidth: 1, borderColor: colors.border },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   sectionProgress: { fontSize: 14, color: colors.textMuted, fontWeight: '600' },
@@ -632,13 +667,13 @@ fileBtn: {
   
   listContainer: { gap: 8 },
   emptyText: { color: colors.textMuted, fontSize: 13, textAlign: 'center', paddingVertical: 10 },
-  atividadeItemCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceLight, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.border },
+  atividadeItemCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceLight, padding: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 3, borderLeftColor: colors.primary },
   atividadeItemInfo: { flex: 1 },
   atividadeItemTitulo: { color: colors.text, fontSize: 15, fontWeight: '600' },
   atividadeSubInfo: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
-  atividadeItemHoras: { color: colors.cursando, fontWeight: '700', fontSize: 13 },
+  atividadeItemHoras: { color: colors.primary, fontWeight: '700', fontSize: 13 },
   docBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.background, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, maxWidth: 150 },
-  docName: { color: colors.disponivel, fontSize: 11, flexShrink: 1 },
+  docName: { color: colors.primary, fontSize: 11, flexShrink: 1 },
   selectBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.background, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, borderWidth: 1, borderColor: colors.border, marginBottom: 8 },
   selectBtnText: { color: colors.text, fontSize: 14, flex: 1 },
   ruleInfoText: { fontSize: 12, color: colors.text, marginTop: 4, marginBottom: 12, fontStyle: 'italic' },
@@ -658,14 +693,13 @@ fileBtn: {
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: colors.disponivel, 
+    backgroundColor: colors.primary, 
     paddingVertical: 14,
     borderRadius: 12,
-    boxShadow: '0px 4px 6px rgba(47, 155, 255, 0.3)',
   },
   editBtnPrimary: {
     backgroundColor: colors.cursando, 
-    boxShadow: '0px 4px 6px rgba(255, 176, 32, 0.3)',
+    boxShadow: '0px 4px 6px rgba(251, 191, 36, 0.3)',
   },
   addBtnPrimaryText: {
     color: colors.onAccent, 
