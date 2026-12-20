@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { caminhoCritico, periodoDe, projetarFormatura, proximoPeriodo, visaoDoSemestre, ofertaDoCurso } from '../projecaoFormatura';
+import { caminhoCritico, periodoDe, projetarFormatura, proximoPeriodo, visaoDoSemestre, ofertaDoCurso, ritmoSugerido } from '../projecaoFormatura';
 import { Disciplina } from '../../types';
 
 const d = (id: string, status: Disciplina['status'], pre: string[] = []): Disciplina => ({
@@ -104,4 +104,16 @@ test('disciplinas com equivalência em outros cursos são ofertadas todo semestr
   }
   // alguma disciplina sem equivalência continua com oferta anual
   assert.ok(disciplinasIniciais.some((dd) => !ids.has(dd.id) && !(oferta(dd, '2027.1') && oferta(dd, '2027.2'))));
+});
+
+test('ritmo sugerido nunca fica abaixo de 6, mesmo com histórico leve', () => {
+  const leve = [
+    { ...d('a', 'concluida'), periodoAprovacao: '2025.1' },
+    { ...d('b', 'concluida'), periodoAprovacao: '2025.1' },
+    { ...d('c', 'concluida'), periodoAprovacao: '2025.2' },
+    { ...d('e', 'concluida'), periodoAprovacao: '2025.2' },
+  ]; // média histórica = 2 por semestre
+  assert.equal(ritmoSugerido(leve), 6);
+  const forte = Array.from({ length: 16 }, (_, i) => ({ ...d(`x${i}`, 'concluida'), periodoAprovacao: i < 8 ? '2025.1' : '2025.2' }));
+  assert.equal(ritmoSugerido(forte), 8);
 });

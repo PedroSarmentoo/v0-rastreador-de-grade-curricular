@@ -5,7 +5,7 @@ import { colors } from '../theme/colors';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { FadeInView, AnimatedCounter } from './animations';
 import { useLayout } from '../theme/layout';
-import { ofertaDoCurso, projetarFormatura, ritmoHistorico, visaoDoSemestre } from '../utils/projecaoFormatura';
+import { ofertaDoCurso, projetarFormatura, ritmoSugerido, visaoDoSemestre } from '../utils/projecaoFormatura';
 
 // Cabeçalho da Grade (estilo K): título, % concluído, barra empilhada por status e formatura prevista.
 export function EstatisticasHeader() {
@@ -15,7 +15,7 @@ export function EstatisticasHeader() {
   } = useDisciplinas();
   // Mesma projeção da aba Início, para as duas telas mostrarem a mesma data
   const anoEstimadoFormatura = useMemo(
-    () => (() => { const v = visaoDoSemestre(disciplinas); return projetarFormatura(v.disciplinas, ritmoHistorico(disciplinas), v.periodoAtual, ofertaDoCurso(nomeCurso, disciplinas)).periodoFormatura; })() ?? 'Formado!',
+    () => (() => { const v = visaoDoSemestre(disciplinas); return projetarFormatura(v.disciplinas, ritmoSugerido(disciplinas), v.periodoAtual, ofertaDoCurso(nomeCurso, disciplinas)).periodoFormatura; })() ?? 'Formado!',
     [disciplinas, nomeCurso],
   );
   const { isDesktop } = useLayout();

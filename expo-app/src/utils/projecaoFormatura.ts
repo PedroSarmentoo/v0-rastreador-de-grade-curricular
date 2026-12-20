@@ -123,6 +123,15 @@ export function ritmoHistorico(disciplinas: Disciplina[]): number {
   return Math.min(RITMO_MAX, Math.max(RITMO_MIN, Math.round(total / porPeriodo.size)));
 }
 
+/**
+ * Ritmo usado por padrão nas projeções: o seu ritmo médio, mas nunca abaixo de 6 disciplinas por semestre
+ * (o teto que o cálculo original já assumia). Média baixa por semestres leves no histórico não deve
+ * empurrar a formatura; quem quiser simular um ritmo menor ajusta manualmente.
+ */
+export function ritmoSugerido(disciplinas: Disciplina[]): number {
+  return Math.max(RITMO_PADRAO, ritmoHistorico(disciplinas));
+}
+
 export function projetarFormatura(
   disciplinas: Disciplina[],
   ritmo: number,

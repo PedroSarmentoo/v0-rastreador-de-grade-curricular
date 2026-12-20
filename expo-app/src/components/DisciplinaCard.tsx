@@ -79,7 +79,9 @@ export function DisciplinaCard({ disciplina }: Props) {
         pressedScale={0.97}
         extraScale={cardPop}
         hoverStyle={{ borderColor: getIconColor(), boxShadow: '0px 10px 28px rgba(0, 0, 0, 0.4)' }}
-        accessibilityRole="button"
+        // "checkbox" e não "button": na web o papel button vira <button>, e o cartão guarda outro botão dentro
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: status === 'concluida' }}
         accessibilityLabel={`${nome}, ${status}`}
         style={[styles.card, getCardStyle(), webTransition('background-color, border-color, color, opacity, box-shadow')]}
       >

@@ -5,7 +5,7 @@ import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { colors } from '../theme/colors';
 import { useLayout } from '../theme/layout';
 import {
-  Plano, RITMO_MAX, RITMO_MIN, RITMO_PADRAO, ofertaDoCurso, periodoDoIndice, pendentes, ritmoHistorico, visaoDoSemestre, planoAutomatico,
+  Plano, RITMO_MAX, RITMO_MIN, RITMO_PADRAO, ofertaDoCurso, periodoDoIndice, pendentes, ritmoSugerido, visaoDoSemestre, planoAutomatico,
   proximoPeriodo, resultadoDoPlano, semestreMinimo,
 } from '../utils/projecaoFormatura';
 
@@ -18,7 +18,7 @@ export function SimuladorFormatura() {
   const disciplinas = visao.disciplinas;
   const { isWide } = useLayout();
   const [plano, setPlano] = useState<Plano>({});
-  const [ritmo, setRitmo] = useState(() => ritmoHistorico(disciplinasReais));
+  const [ritmo, setRitmo] = useState(() => ritmoSugerido(disciplinasReais));
 
   const periodoAtual = visao.periodoAtual;
   const emCurso = useMemo(() => disciplinas.some((d) => d.status === 'cursando'), [disciplinas]);

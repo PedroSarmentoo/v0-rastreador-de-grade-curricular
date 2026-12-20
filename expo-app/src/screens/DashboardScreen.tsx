@@ -14,7 +14,7 @@ import { FadeInView, AnimatedCounter } from '../components/animations';
 import { useLayout } from '../theme/layout';
 import { AreaChartCR, DonutStatus } from '../components/dashboardCharts';
 import { SimuladorFormatura } from '../components/SimuladorFormatura';
-import { ofertaDoCurso, visaoDoSemestre, projetarFormatura, ritmoHistorico, RITMO_MAX, RITMO_MIN } from '../utils/projecaoFormatura';
+import { ofertaDoCurso, visaoDoSemestre, projetarFormatura, ritmoSugerido, RITMO_MAX, RITMO_MIN } from '../utils/projecaoFormatura';
 
 type Aba = 'geral' | 'simulador';
 const ABAS: { id: Aba; rotulo: string }[] = [
@@ -30,7 +30,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
   const cell = isWide ? styles.cellWide : styles.cellFull;
   const [aba, setAba] = useState<Aba>('geral');
   const [ritmo, setRitmo] = useState<number | null>(null);
-  const ritmoAuto = useMemo(() => ritmoHistorico(disciplinas), [disciplinas]);
+  const ritmoAuto = useMemo(() => ritmoSugerido(disciplinas), [disciplinas]);
   const ritmoUsado = ritmo ?? ritmoAuto;
   const projecao = useMemo(() => { const v = visaoDoSemestre(disciplinas); return projetarFormatura(v.disciplinas, ritmoUsado, v.periodoAtual, ofertaDoCurso(nomeCurso, disciplinas)); }, [disciplinas, ritmoUsado, nomeCurso]);
   const statusFatias = useMemo(() => [
@@ -197,7 +197,7 @@ export function DashboardScreen({ onChangeTab }: { onChangeTab: (tab: any) => vo
             <View style={styles.projHead}>
               <View style={{ flex: 1, minWidth: 220 }}>
                 <Text style={styles.dashboardSectionTitle}>Projeção até a formatura</Text>
-                <Text style={styles.cardSub}>No ritmo de {ritmoUsado} disciplinas por semestre{ritmo === null ? ' (seu ritmo médio)' : ''}</Text>
+                <Text style={styles.cardSub}>No ritmo de {ritmoUsado} disciplinas por semestre{ritmo === null ? ' (ritmo estimado)' : ''}</Text>
               </View>
               <View style={styles.stepper}>
                 <TouchableOpacity style={styles.stepBtn} onPress={() => setRitmo(Math.max(RITMO_MIN, ritmoUsado - 1))} accessibilityLabel="Diminuir ritmo"><Text style={styles.stepTxt}>−</Text></TouchableOpacity>
