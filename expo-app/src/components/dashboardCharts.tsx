@@ -67,39 +67,81 @@ export function AreaChartCR({ pontos, altura = 170 }: { pontos: PontoCR[]; altur
 
 export interface FatiaDonut { rotulo: string; valor: number; cor: string }
 
-export function DonutStatus({ fatias, tamanho = 150 }: { fatias: FatiaDonut[]; tamanho?: number }) {
-  const total = fatias.reduce((a, f) => a + f.valor, 0) || 1;
-  const traco = 16;
+export function DonutStatus({ fatias, tamanho = 176 }: { fatias: FatiaDonut[]; tamanho?: number }) {
+  const [ativo, setAtivo] = useState<number | null>(null);
+  const total = fatias.reduce((a, f) => a + f.valor, 0);
+  const base = total || 1;
+  const traco = 20;
+  const folga = 5; // espaço visível entre as fatias
   const r = (tamanho - traco) / 2;
   const c = tamanho / 2;
   const circ = 2 * Math.PI * r;
+  const pct = (v: number) => Math.round((v / base) * 100);
+  // Centro: a fatia em foco; sem foco, destaca a primeira (concluídas)
+  const foco = ativo ?? 0;
+  const fFoco = fatias[foco];
   let acumulado = 0;
+  const resumo = fatias.map((f) => `${f.valor} ${f.rotulo.toLowerCase()}`).join(', ');
+
   return (
     <View style={s.donutRow}>
-      <Svg width={tamanho} height={tamanho}>
-        <Circle cx={c} cy={c} r={r} stroke={colors.surfaceLight} strokeWidth={traco} fill="none" />
-        {fatias.filter((f) => f.valor > 0).map((f) => {
-          const len = (f.valor / total) * circ;
-          const el = (
-            <Circle
-              key={f.rotulo} cx={c} cy={c} r={r} stroke={f.cor} strokeWidth={traco} fill="none"
-              strokeDasharray={`${Math.max(0, len - 2)} ${circ - Math.max(0, len - 2)}`}
-              strokeDashoffset={-acumulado}
-              transform={`rotate(-90 ${c} ${c})`}
-            />
+      <View accessible accessibilityRole="image" accessibilityLabel={`Status das disciplinas: ${resumo}`} style={{ width: tamanho, height: tamanho }}>
+        <Svg width={tamanho} height={tamanho}>
+          <Circle cx={c} cy={c} r={r} stroke={colors.surfaceLight} strokeWidth={traco} fill="none" />
+          {fatias.map((f, i) => {
+            const len = (f.valor / base) * circ;
+            const inicio = acumulado;
+            acumulado += len;
+            if (f.valor <= 0) return null;
+            // com pontas arredondadas, cada ponta avança traco/2: descontamos para manter a folga
+            const seg = Math.max(0.01, len - folga - traco);
+            const dim = ativo !== null && ativo !== i;
+            return (
+              <Circle
+                key={f.rotulo} cx={c} cy={c} r={r} stroke={f.cor} fill="none"
+                strokeWidth={ativo === i ? traco + 4 : traco}
+                strokeLinecap="round"
+                opacity={dim ? 0.28 : 1}
+                strokeDasharray={`${seg} ${circ - seg}`}
+                strokeDashoffset={-(inicio + (folga + traco) / 2)}
+                transform={`rotate(-90 ${c} ${c})`}
+                onPress={() => setAtivo((a) => (a === i ? null : i))}
+              />
+            );
+          })}
+        </Svg>
+        <View pointerEvents="none" style={s.centro}>
+          <Text style={[s.centroPct, { color: fFoco?.cor ?? colors.text }]}>{pct(fFoco?.valor ?? 0)}%</Text>
+          <Text style={s.centroRotulo}>{fFoco?.rotulo ?? ''}</Text>
+          <Text style={s.centroSub}>{fFoco?.valor ?? 0} de {total}</Text>
+        </View>
+      </View>
+
+      <View style={s.legenda}>
+        {fatias.map((f, i) => {
+          const dim = ativo !== null && ativo !== i;
+          return (
+            <Pressable
+              key={f.rotulo}
+              onHoverIn={() => setAtivo(i)}
+              onHoverOut={() => setAtivo(null)}
+              onPress={() => setAtivo((a) => (a === i ? null : i))}
+              accessibilityRole="button"
+              accessibilityLabel={`${f.rotulo}: ${f.valor} disciplinas, ${pct(f.valor)}%`}
+              style={[s.linha, ativo === i && s.linhaAtiva, dim && { opacity: 0.45 }]}
+            >
+              <View style={s.linhaTopo}>
+                <View style={[s.legDot, { backgroundColor: f.cor }]} />
+                <Text style={s.legTxt}>{f.rotulo}</Text>
+                <Text style={s.legVal}>{f.valor}</Text>
+                <Text style={s.legPct}>{pct(f.valor)}%</Text>
+              </View>
+              <View style={s.trilho}>
+                <View style={[s.barra, { width: `${pct(f.valor)}%`, backgroundColor: f.cor }]} />
+              </View>
+            </Pressable>
           );
-          acumulado += len;
-          return el;
         })}
-      </Svg>
-      <View style={{ gap: 8 }}>
-        {fatias.map((f) => (
-          <View key={f.rotulo} style={s.leg}>
-            <View style={[s.legDot, { backgroundColor: f.cor }]} />
-            <Text style={s.legVal}>{f.valor}</Text>
-            <Text style={s.legTxt}>{f.rotulo}</Text>
-          </View>
-        ))}
       </View>
     </View>
   );
@@ -111,9 +153,19 @@ const s = StyleSheet.create({
   tipValor: { color: colors.text, fontSize: 15, fontWeight: '700' },
   eixo: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
   eixoTxt: { color: colors.textMuted, fontSize: 11 },
-  donutRow: { flexDirection: 'row', alignItems: 'center', gap: 22, flexWrap: 'wrap' },
-  leg: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  legDot: { width: 9, height: 9, borderRadius: 5 },
-  legVal: { color: colors.text, fontWeight: '700', fontSize: 14, minWidth: 20 },
-  legTxt: { color: colors.textMuted, fontSize: 13 },
+  donutRow: { flexDirection: 'row', alignItems: 'center', gap: 32, flexWrap: 'wrap', marginTop: 16 },
+  centro: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  centroPct: { fontSize: 34, fontWeight: '800', letterSpacing: -1 },
+  centroRotulo: { color: colors.text, fontSize: 13, fontWeight: '600', marginTop: 2 },
+  centroSub: { color: colors.textMuted, fontSize: 11.5, marginTop: 2 },
+  legenda: { flex: 1, minWidth: 240, gap: 6 },
+  linha: { paddingVertical: 9, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: 'transparent' },
+  linhaAtiva: { backgroundColor: colors.surfaceLight, borderColor: colors.border },
+  linhaTopo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  legDot: { width: 10, height: 10, borderRadius: 5 },
+  legTxt: { flex: 1, color: colors.text, fontSize: 14, fontWeight: '500' },
+  legVal: { color: colors.text, fontSize: 15, fontWeight: '700', minWidth: 26, textAlign: 'right' },
+  legPct: { color: colors.textMuted, fontSize: 13, minWidth: 40, textAlign: 'right' },
+  trilho: { height: 4, borderRadius: 2, backgroundColor: colors.surfaceLight, marginTop: 8, overflow: 'hidden' },
+  barra: { height: '100%', borderRadius: 2 },
 });
