@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { AlertTriangle, RotateCcw, Sparkles, X, GraduationCap } from 'lucide-react-native';
+import { AlertTriangle, RotateCcw, X, GraduationCap } from 'lucide-react-native';
 import { useDisciplinas } from '../contexts/DisciplinasContext';
 import { colors } from '../theme/colors';
 import { useLayout } from '../theme/layout';
 import {
-  Plano, RITMO_MAX, RITMO_MIN, RITMO_PADRAO, ofertaDoCurso, periodoDoIndice, pendentes, ritmoSugerido, visaoDoSemestre, planoAutomatico,
+  Plano, RITMO_MAX, RITMO_MIN, RITMO_PADRAO, ofertaDoCurso, periodoDoIndice, pendentes, ritmoSugerido, visaoDoSemestre,
   proximoPeriodo, resultadoDoPlano, semestreMinimo,
 } from '../utils/projecaoFormatura';
 
@@ -72,6 +72,13 @@ export function SimuladorFormatura() {
 
   return (
     <View style={{ gap: 16 }}>
+      <View style={st.card}>
+        <Text style={st.titulo}>Como funciona</Text>
+        <Text style={st.nota}>
+          Na lista abaixo, toque no semestre em que pretende cursar cada disciplina. A previsão de formatura se atualiza a cada escolha; as que ficarem sem semestre são estimadas pelo número de disciplinas por semestre. O plano avisa quando falta um pré-requisito antes ou quando a disciplina não é ofertada naquele semestre.
+        </Text>
+      </View>
+
       <View style={[st.card, st.resultado]}>
         <View style={{ flex: 1, minWidth: 220 }}>
           <Text style={st.sub}>{concluido ? 'Formatura com este plano' : 'Formatura estimada'}</Text>
@@ -81,7 +88,7 @@ export function SimuladorFormatura() {
           </View>
           <Text style={st.nota}>
             {Object.keys(plano).length === 0
-              ? 'Escolha em que semestre cursar cada disciplina — ou deixe o app montar um plano.'
+              ? 'Escolha em que semestre cursar cada disciplina na lista abaixo.'
               : concluido
                 ? `Plano completo em ${res.semestres} ${res.semestres === 1 ? 'semestre' : 'semestres'} após o atual.`
                 : `Faltam ${res.naoAlocadas} sem semestre; estimando as restantes a ${ritmo} por semestre.`}
@@ -91,16 +98,13 @@ export function SimuladorFormatura() {
           )}
         </View>
         <View style={st.ritmoBox}>
-          <Text style={st.sub}>Disciplinas por semestre (automático)</Text>
+          <Text style={st.sub}>Disciplinas por semestre (estimativa)</Text>
           <View style={st.stepper}>
             <TouchableOpacity style={st.stepBtn} onPress={() => setRitmo((r) => Math.max(RITMO_MIN, r - 1))} accessibilityLabel="Diminuir ritmo"><Text style={st.stepTxt}>−</Text></TouchableOpacity>
             <Text style={st.stepVal}>{ritmo}</Text>
             <TouchableOpacity style={st.stepBtn} onPress={() => setRitmo((r) => Math.min(RITMO_MAX, r + 1))} accessibilityLabel="Aumentar ritmo"><Text style={st.stepTxt}>+</Text></TouchableOpacity>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-            <TouchableOpacity style={st.acao} onPress={() => setPlano(planoAutomatico(disciplinas, ritmo, oferta, (i) => periodoDoIndice(periodoAtual, emCurso, i)))}>
-              <Sparkles size={14} color={colors.primary} /><Text style={st.acaoTxt}>Montar plano</Text>
-            </TouchableOpacity>
             <TouchableOpacity style={st.acao} onPress={() => setPlano({})}>
               <RotateCcw size={14} color={colors.textMuted} /><Text style={st.acaoTxt}>Limpar</Text>
             </TouchableOpacity>
@@ -137,7 +141,7 @@ export function SimuladorFormatura() {
 
       <View style={st.card}>
         <Text style={st.titulo}>Disciplinas sem semestre ({livres.length})</Text>
-        <Text style={st.sub}>Disciplinas agrupadas pelo período da grade. Toque no semestre em que pretende cursar; se faltar pré-requisito antes, o plano avisa.</Text>
+        <Text style={st.sub}>Disciplinas agrupadas pelo período da grade.</Text>
         <View style={{ gap: 6, marginTop: 8 }}>
           {porPeriodo.map(([per, lista]) => (
             <View key={per}>
