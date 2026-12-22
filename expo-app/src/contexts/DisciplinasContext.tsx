@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useMemo, ReactNode, useEffect } from 'react';
 import { aplicarImportacao, ItemImportacao, ResultadoImportacao } from '../utils/importarHistorico';
+import { semestreCivilDaOferta } from '../utils/projecaoFormatura';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Disciplina, DisciplinaNode, StatusDisciplina, AtividadesComplementares } from '../types';
 
@@ -359,12 +360,9 @@ export function DisciplinasProvider({ children }: { children: ReactNode }) {
       return `${anoAtual}.${semestreCivilAtual}`;
     }
 
-    const semestresOfertaDois = [1, 3, 5, 6, 8, 10];
-    
     const isOferecidaNesteSemestre = (semestreDaMatriz: number, civilSem: number) => {
       if (nomeCurso === 'Sistemas de Informação') return true;
-      const eSegundoSemestre = semestresOfertaDois.includes(semestreDaMatriz);
-      return (eSegundoSemestre && civilSem === 2) || (!eSegundoSemestre && civilSem === 1);
+      return semestreCivilDaOferta(semestreDaMatriz) === civilSem;
     };
 
     const semesterPlan = new Map<string, number>();

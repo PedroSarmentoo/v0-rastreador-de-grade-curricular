@@ -92,6 +92,16 @@ test('oferta anual: disciplina só abre em um semestre do ano', () => {
   assert.equal(projetarFormatura([a, b], 6, '2027.1', oferta).periodoFormatura, '2028.1');
 });
 
+test('períodos ímpares são ofertados só no 2º semestre do ano; pares, só no 1º', () => {
+  const oferta = ofertaDoCurso('Engenharia de Sistemas');
+  for (let semestre = 1; semestre <= 10; semestre++) {
+    const x: Disciplina = { id: 'x', nome: 'x', semestre, preRequisitos: [], status: 'disponivel' };
+    const impar = semestre % 2 === 1;
+    assert.equal(oferta(x, '2027.1'), !impar, `${semestre}º período em 2027.1`);
+    assert.equal(oferta(x, '2027.2'), impar, `${semestre}º período em 2027.2`);
+  }
+});
+
 test('disciplinas com equivalência em outros cursos são ofertadas todo semestre', async () => {
   const { disciplinasIniciais } = await import('../../data/disciplinas');
   const { equivalenciasDados } = await import('../../data/equivalencias');

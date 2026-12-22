@@ -40,10 +40,12 @@ export function periodoDe(data: Date): string {
 export type Oferta = (d: Disciplina, periodo: string) => boolean;
 export const ofertaSempre: Oferta = () => true;
 
-// Períodos da matriz de Eng. de Sistemas ofertados no 2º semestre do ano; os demais, no 1º.
-const SEMESTRES_OFERTADOS_NO_SEGUNDO = [1, 3, 5, 6, 8, 10];
+/** Períodos ímpares da matriz são sempre ofertados no 2º semestre do ano; os pares, no 1º. */
+export function semestreCivilDaOferta(periodoDaMatriz: number): 1 | 2 {
+  return periodoDaMatriz % 2 === 1 ? 2 : 1;
+}
 
-/** Mesma regra que o cálculo original: Sistemas de Informação oferta todo semestre; os demais, uma vez por ano. */
+/** Sistemas de Informação oferta todo semestre; os demais cursos, uma vez por ano. */
 export function ofertaDoCurso(nomeCurso: string, disciplinas: Disciplina[] = []): Oferta {
   if (nomeCurso === 'Sistemas de Informação') return ofertaSempre;
   // Disciplinas com equivalência em outros cursos podem ser cursadas lá: contam como ofertadas todo semestre.
@@ -58,8 +60,7 @@ export function ofertaDoCurso(nomeCurso: string, disciplinas: Disciplina[] = [])
     if (comEquivalencia.has(d.id)) return true;
     const p = parsePeriodo(periodo);
     if (!p) return true;
-    const segundo = SEMESTRES_OFERTADOS_NO_SEGUNDO.includes(d.semestre);
-    return segundo ? p.semestre === 2 : p.semestre === 1;
+    return p.semestre === semestreCivilDaOferta(d.semestre);
   };
 }
 
